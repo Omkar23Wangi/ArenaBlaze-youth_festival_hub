@@ -1,40 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# ARENA BLAZE: The Ultimate Youth Festival Hub
 
-## Getting Started
+![ArenaBlaze Cover](https://img.shields.io/badge/ARENA-BLAZE-FF0000?style=for-the-badge&logo=riot-games&logoColor=white)
+![Build Status](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)
+![Database](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Payment](https://img.shields.io/badge/Razorpay-Integrated-022651?style=for-the-badge&logo=razorpay)
 
-First, run the development server:
+## Developed by Omkar M. VeershaivWangi
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**ArenaBlaze** is a high-octane, "Dark-Neon" management platform designed to streamline Youth Festivals. From dynamic event registrations to real-time administrative control, ArenaBlaze provides a seamless, premium experience for both participants and event organizers.
+
+---
+
+## ⚡ Core Engine Features
+
+### 🎮 Participant (College) Experience
+*   **Neon Dashboard**: A futuristic interface to browse & track events.
+*   **Dynamic Registration**: Adaptive forms supporting solo and group participation.
+*   **Secure Auth**: OTP-verified registration and JWT-secured sessions.
+*   **Instant Receipts**: Automated premium PDF receipt generation.
+*   **Live Scheduling**: Real-time updates on event timing, venue, and reporting slots.
+*   **Razorpay Integration**: Professional, secure payment portal for event fees.
+
+### �️ Administrative Command Center
+*   **Advanced Analytics**: Visual summary of revenue, participation, and voting stats.
+*   **Conflict Detection**: Intelligent scheduling that prevents venue/time overlaps.
+*   **Admin-only Control**: Managing event deadlines, fees, and registration approval.
+*   **Promotion Pipeline**: Automated promotion of District level winners to State level.
+*   **Secure Auth (Cloud-Sync)**: Admin credentials migrated from local files to MongoDB with Bcrypt hashing.
+*   **User Management**: Global blocking/unblocking system for participants.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Next.js 15 (App Router & Pages) |
+| **Frontend** | React 19 + Framer Motion (Animations) |
+| **Styling** | Custom Vanilla CSS + Glassmorphism |
+| **Database** | MongoDB Atlas (Cloud) |
+| **Auth** | JWT (Stateless) + Bcrypt Utility |
+| **Storage** | Cloudinary (ID Proof Assets) |
+| **Mailing** | Dedicated Nodemailer SMTP Pipeline |
+
+---
+
+
+## 🎨 Visual Identity
+The platform uses a **Cyber-Premium** palette:
+-   **Neon Yellow**: `#DFFF00` (Energy/Action)
+-   **Deep Void**: `#0a0a0a` (Stability/Premium)
+-   **Neon Red**: `#FF0000` (Critial/High Impact)
+
+---
+
+## 📁 System Architecture
+```text
+ArenaBlaze/
+├── components/     # High-impact UI components (Neon buttons, Glitch headers)
+├── pages/          # Next.js Page & API Routing
+├── models/         # Mongoose Schemas (Admin, User, EventRegistration)
+├── context/        # Global State Management (Toast, Auth)
+├── utils/          # PDF Generators, Date Formatters, Email logic
+└── public/         # Professional Favicons & Static Assets
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
-
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
-
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
-
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+**© 2026 Arena Blaze. All Rights Reserved.**  
+*Fueling the fire of youth creativity.*

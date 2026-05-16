@@ -1,26 +1,115 @@
 @import "tailwindcss";
 
+@theme {
+  --color-neon-yellow: #DFFF00;
+  --color-dark: #0a0a0a;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html,
+body {
+  background-color: #0a0a0a !important;
+  color: #ffffff;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  position: relative;
+  font-size: 14px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@media (min-width: 640px) {
+  body {
+    font-size: 16px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Specific utility for the futuristic look */
+.pill-button {
+  @apply rounded-full px-6 py-2 md:px-8 md:py-3 font-semibold transition-all duration-300 ease-in-out inline-flex justify-center items-center;
+}
+
+.pill-border {
+  @apply border-2 border-black dark:border-white rounded-full flex items-center justify-center;
+}
+
+.neon-glow {
+  box-shadow: 0 0 20px rgba(223, 255, 0, 0.4);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}
+
+.dark .animate-shimmer {
+  background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+  background-size: 200% 100%;
+}
+
+/* Global Date Picker Fix - Forced Persistence */
+input[type="date"],
+input[type="datetime-local"],
+.date-picker-input {
+  color-scheme: only light !important;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 2.5rem;
+}
+
+/* Base indicator style */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+.date-picker-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 1 !important;
+  display: block !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  /* Inject a solid black SVG icon */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+  filter: none !important;
+}
+
+/* High-specificity override for admin/events modal inputs */
+input.date-picker-input::-webkit-calendar-picker-indicator {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z'/%3E%3C/svg%3E") !important;
+  display: block !important;
+  opacity: 1 !important;
+}
+
+/* Specific for dark backgrounds where we WANT a white icon */
+.bg-black input[type="date"],
+.bg-black input[type="datetime-local"],
+.bg-gray-900 input[type="date"] {
+  color-scheme: only dark !important;
+}
+
+.bg-black input[type="date"]::-webkit-calendar-picker-indicator,
+.bg-gray-900 input[type="date"]::-webkit-calendar-picker-indicator,
+input.bg-black::-webkit-calendar-picker-indicator,
+input.bg-gray-900::-webkit-calendar-picker-indicator {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z'/%3E%3C/svg%3E") !important;
 }

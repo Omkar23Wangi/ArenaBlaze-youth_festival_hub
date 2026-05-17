@@ -57,7 +57,7 @@ export default async function handler(req, res) {
 
     if (user.isBlocked) {
       const now = new Date();
-     
+
       if (!user.blockedUntil || now < new Date(user.blockedUntil)) {
         const message = !user.blockedUntil
           ? "Your account has been permanently blocked. Contact support for more info."
@@ -94,8 +94,12 @@ export default async function handler(req, res) {
       }
     });
   } catch (error) {
-
-    res.status(500).json({ message: 'Server error during login' });
+    console.error('Login error detailed:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error during login',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
   }
 }
 

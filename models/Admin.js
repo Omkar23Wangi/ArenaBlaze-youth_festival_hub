@@ -14,9 +14,6 @@ const AdminSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     }
-});
-if (mongoose.models.Admin) {
-    delete mongoose.models.Admin;
-}
+});
 
-export default mongoose.model('Admin', AdminSchema);
+export default mongoose.models.Admin || mongoose.model('Admin', AdminSchema);

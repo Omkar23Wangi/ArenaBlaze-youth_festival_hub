@@ -107,10 +107,14 @@ export default async function handler(req, res) {
       });
     }
   } catch (error) {
-
+    console.error('Registration error detailed:', error);
     if (error.code === 11000) {
-      return res.status(400).json({ message: 'Email already registered' });
+      return res.status(400).json({ success: false, message: 'Email already registered' });
     }
-    res.status(500).json({ message: 'Server error during registration' });
+    res.status(500).json({
+      success: false,
+      message: 'Server error during registration',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
   }
 }

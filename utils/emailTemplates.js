@@ -108,3 +108,14 @@ export const getScheduledTemplate = (userName, eventName, date, reportingTime, p
   
   <p style="color: #a0a0a0; font-size: 13px; line-height: 1.5;">Please arrive at least 15 minutes before your reporting time. Your official receipt is attached to this email.</p>
 `);
+export const getPasswordResetTemplate = (name, otp) => getBaseTemplate(`
+  <h2 style="color: #ffffff; font-size: 20px; font-weight: 800; text-transform: uppercase; margin-bottom: 10px;">Password Reset Code</h2>
+  <p style="color: #a0a0a0; font-size: 14px; margin-bottom: 25px;">Hello ${name}, use the code below to reset your Arena Blaze account password.</p>
+  
+  <div style="background-color: #DFFF00; color: #000000; font-size: 48px; font-weight: 900; letter-spacing: 12px; padding: 20px; border-radius: 10px; display: inline-block; margin-bottom: 25px; box-shadow: 0 0 20px rgba(223, 255, 0, 0.3);">
+    ${otp}
+  </div>
+  
+  <p style="color: #fbbf24; font-size: 12px; font-weight: bold; text-transform: uppercase;">Code expires in 10 minutes</p>
+  <p style="color: #a0a0a0; font-size: 12px; margin-top: 20px;">If you didn't request a password reset, please ignore this email.</p>
+`);

@@ -4,10 +4,11 @@ import Sidebar from '@/components/Sidebar';
 import { useToast } from '@/context/ToastContext';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
-import { FiX } from 'react-icons/fi';
+import { FiEye, FiEyeOff, FiX } from 'react-icons/fi';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { FaUser } from "react-icons/fa";
 import { FaLocationDot } from "react-icons/fa6";
+import { validatePassword } from '@/utils/validation';
 
 export default function Profile() {
     const router = useRouter();
@@ -34,6 +35,19 @@ export default function Profile() {
         profileImage: ''
     });
 
+    // Change Password State
+    const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+    const [changeStep, setChangeStep] = useState('send'); // 'send', 'verify'
+    const [changeLoading, setChangeLoading] = useState(false);
+    const [changeError, setChangeError] = useState('');
+    const [changeFormData, setChangeFormData] = useState({
+        otp: '',
+        newPassword: '',
+        confirmPassword: ''
+    });
+    const [showChangePassword, setShowChangePassword] = useState(false);
+    const [showConfirmChangePassword, setShowConfirmChangePassword] = useState(false);
+
     useEffect(() => {
         const token = localStorage.getItem('token');
         if (!token) {
@@ -54,7 +68,7 @@ export default function Profile() {
             const data = await response.json();
 
             if (response.ok) {
-                const user = data.user;
+                const user = data.user;
                 const formattedDob = user.dob ? new Date(user.dob).toISOString().split('T')[0] : '';
 
                 setFormData({
@@ -69,6 +83,106 @@ export default function Profile() {
             showToast('Error connecting to server', 'error');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleSendChangeOtp = async () => {
+        setChangeLoading(true);
+        setChangeError('');
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/auth/profile', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ action: 'sendOtp' })
+            });
+            const data = await response.json();
+            if (response.ok) {
+                setChangeStep('otp');
+                showToast('OTP sent to your email', 'success');
+            } else {
+                setChangeError(data.message);
+            }
+        } catch (err) {
+            setChangeError('Failed to send OTP. Please try again.');
+        } finally {
+            setChangeLoading(false);
+        }
+    };
+
+    const handleVerifyChangeOtp = async () => {
+        setChangeLoading(true);
+        setChangeError('');
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/auth/profile', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ action: 'verifyOtp', otp: changeFormData.otp })
+            });
+            const data = await response.json();
+            if (response.ok) {
+                setChangeStep('password');
+                showToast('OTP verified successfully', 'success');
+            } else {
+                setChangeError(data.message);
+            }
+        } catch (err) {
+            setChangeError('Failed to verify OTP. Please try again.');
+        } finally {
+            setChangeLoading(false);
+        }
+    };
+
+    const handleChangePassword = async (e) => {
+        e.preventDefault();
+
+        const passwordValidation = validatePassword(changeFormData.newPassword);
+        if (!passwordValidation.isValid) {
+            setChangeError(passwordValidation.message);
+            return;
+        }
+
+        if (changeFormData.newPassword !== changeFormData.confirmPassword) {
+            setChangeError('Passwords do not match');
+            return;
+        }
+
+        setChangeLoading(true);
+        setChangeError('');
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/auth/profile', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    action: 'changePassword',
+                    otp: changeFormData.otp,
+                    newPassword: changeFormData.newPassword
+                })
+            });
+            const data = await response.json();
+            if (response.ok) {
+                showToast('Password updated successfully!', 'success');
+                setIsChangePasswordOpen(false);
+                setChangeStep('send');
+                setChangeFormData({ otp: '', newPassword: '', confirmPassword: '' });
+            } else {
+                setChangeError(data.message);
+            }
+        } catch (err) {
+            setChangeError('Failed to update password. Please try again.');
+        } finally {
+            setChangeLoading(false);
         }
     };
 
@@ -143,14 +257,16 @@ export default function Profile() {
             const data = await response.json();
 
             if (response.ok) {
-                showToast('Profile updated successfully!', 'success');
+                showToast('Profile updated successfully!', 'success');
+
                 const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
                 localStorage.setItem('user', JSON.stringify({
                     ...currentUser,
                     name: data.user.name,
                     phoneNumber: data.user.phoneNumber,
                     profileImage: data.user.profileImage
-                }));
+                }));
+
                 router.reload();
             } else {
                 setError(data.message || 'Update failed');
@@ -165,7 +281,7 @@ export default function Profile() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-white">
+            <div className="min-h-screen bg-dark flex items-center justify-center text-white">
                 <AiOutlineLoading3Quarters className="animate-spin text-5xl text-neon-yellow" />
             </div>
         );
@@ -244,6 +360,16 @@ export default function Profile() {
                                                 </button>
                                             )}
                                         </div>
+                                    </div>
+
+                                    <div className="flex justify-end mb-6">
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsChangePasswordOpen(true)}
+                                            className="text-[10px] font-black uppercase text-gray-500 hover:text-black underline decoration-2 transition-colors"
+                                        >
+                                            Reset/Change Password?
+                                        </button>
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -396,6 +522,137 @@ export default function Profile() {
                     </main>
                 </div>
             </div>
+
+            {/* Change Password Modal */}
+            {isChangePasswordOpen && (
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setIsChangePasswordOpen(false)}></div>
+                    <div className="bg-white border-4 border-black rounded-4xl w-full max-w-lg p-8 sm:p-10 shadow-[16px_16px_0px_#000] relative z-10 animate-in fade-in zoom-in duration-300">
+                        <button
+                            onClick={() => setIsChangePasswordOpen(false)}
+                            className="absolute top-6 right-6 text-2xl hover:rotate-90 transition-transform text-black"
+                        >
+                            <FiX />
+                        </button>
+
+                        <div className="text-center mb-8">
+                            <h2 className="text-3xl font-black uppercase tracking-tighter text-black">Change Password</h2>
+                            <p className="text-gray-500 font-bold uppercase text-xs mt-1">Direct Security Update</p>
+                        </div>
+
+                        {changeError && (
+                            <div className="bg-white border-2 border-red-500 text-black px-4 py-3 mb-6 shadow-[4px_4px_0px_#ef4444] font-bold text-sm">
+                                ⚠️ {changeError}
+                            </div>
+                        )}
+
+                        {changeStep === 'send' && (
+                            <div className="space-y-6">
+                                <div className="bg-gray-100 p-6 border-2 border-black rounded-2xl">
+                                    <p className="text-xs font-black uppercase mb-1 text-black">A verification OTP will be sent to:</p>
+                                    <p className="text-xl font-black text-black break-all">{formData.email}</p>
+                                </div>
+                                <button
+                                    onClick={handleSendChangeOtp}
+                                    disabled={changeLoading}
+                                    className="w-full bg-black text-neon-yellow border-2 border-black font-black uppercase py-4 rounded-xl shadow-[6px_6px_0px_#DFFF00] hover:-translate-y-1 transition-all disabled:opacity-50 flex justify-center items-center gap-3"
+                                >
+                                    {changeLoading ? <AiOutlineLoading3Quarters className="animate-spin text-neon-yellow" /> : 'Send OTP to Email'}
+                                </button>
+                            </div>
+                        )}
+
+                        {changeStep === 'otp' && (
+                            <div className="space-y-6">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase mb-1 ml-1 text-black">6-Digit OTP</label>
+                                    <input
+                                        type="text"
+                                        name="otp"
+                                        required
+                                        maxLength="6"
+                                        value={changeFormData.otp}
+                                        onChange={(e) => setChangeFormData({ ...changeFormData, otp: e.target.value })}
+                                        className="w-full px-5 py-4 bg-gray-50 border-4 border-black rounded-2xl font-black text-center text-3xl tracking-[10px] text-black focus:outline-none focus:bg-neon-yellow shadow-[4px_4px_0px_#000]"
+                                        placeholder="000000"
+                                    />
+                                </div>
+                                <button
+                                    onClick={handleVerifyChangeOtp}
+                                    disabled={changeLoading}
+                                    className="w-full bg-black text-neon-yellow border-2 border-black font-black uppercase py-4 rounded-xl shadow-[6px_6px_0px_#DFFF00] hover:-translate-y-1 transition-all disabled:opacity-50 flex justify-center items-center gap-3"
+                                >
+                                    {changeLoading ? <AiOutlineLoading3Quarters className="animate-spin text-neon-yellow" /> : 'Verify OTP →'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setChangeStep('send')}
+                                    className="w-full text-center text-[10px] font-black uppercase underline decoration-2 hover:text-gray-500 text-black"
+                                >
+                                    Resend OTP
+                                </button>
+                            </div>
+                        )}
+
+                        {changeStep === 'password' && (
+                            <form onSubmit={handleChangePassword} className="space-y-5">
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase mb-1 ml-1 text-black">New Password</label>
+                                    <div className="relative">
+                                        <input
+                                            type={showChangePassword ? 'text' : 'password'}
+                                            name="newPassword"
+                                            required
+                                            value={changeFormData.newPassword}
+                                            onChange={(e) => setChangeFormData({ ...changeFormData, newPassword: e.target.value })}
+                                            className="w-full px-5 py-4 bg-gray-50 border-4 border-black rounded-2xl font-bold text-black focus:outline-none focus:bg-neon-yellow shadow-[4px_4px_0px_#000]"
+                                            placeholder="••••••••"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowChangePassword(!showChangePassword)}
+                                            className="absolute right-5 top-1/2 -translate-y-1/2 text-xl text-black"
+                                        >
+                                            {showChangePassword ? <FiEyeOff /> : <FiEye />}
+                                        </button>
+                                    </div>
+                                    <p className="text-[9px] font-bold text-gray-500 mt-1 ml-1 leading-tight italic">
+                                        Note: 8+ characters, must include uppercase, lowercase, number, and special character.
+                                    </p>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black uppercase mb-1 ml-1 text-black">Confirm New Password</label>
+                                    <div className="relative">
+                                        <input
+                                            type={showConfirmChangePassword ? 'text' : 'password'}
+                                            name="confirmPassword"
+                                            required
+                                            value={changeFormData.confirmPassword}
+                                            onChange={(e) => setChangeFormData({ ...changeFormData, confirmPassword: e.target.value })}
+                                            className="w-full px-5 py-4 bg-gray-50 border-4 border-black rounded-2xl font-bold text-black focus:outline-none focus:bg-neon-yellow shadow-[4px_4px_0px_#000]"
+                                            placeholder="••••••••"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowConfirmChangePassword(!showConfirmChangePassword)}
+                                            className="absolute right-5 top-1/2 -translate-y-1/2 text-xl text-black"
+                                        >
+                                            {showConfirmChangePassword ? <FiEyeOff /> : <FiEye />}
+                                        </button>
+                                    </div>
+                                </div>
+                                <button
+                                    type="submit"
+                                    disabled={changeLoading}
+                                    className="w-full bg-neon-yellow text-black border-4 border-black font-black uppercase py-5 rounded-2xl shadow-[6px_6px_0px_#000] hover:-translate-y-1 transition-all disabled:opacity-50 flex justify-center items-center gap-3 mt-4"
+                                >
+                                    {changeLoading ? <AiOutlineLoading3Quarters className="animate-spin" /> : 'Confirm Update →'}
+                                </button>
+                            </form>
+                        )}
+                    </div>
+                </div>
+            )}
         </>
     );
 }

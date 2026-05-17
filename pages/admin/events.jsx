@@ -127,7 +127,7 @@ export default function AdminEventsSettings() {
             if (res.ok) {
                 showToast('Event settings updated successfully', 'success');
                 setModalOpen(false);
-                fetchSettings(token); // Refresh
+                fetchData(token); // Refresh
             } else {
                 showToast(data.message || 'Error updating settings', 'error');
             }

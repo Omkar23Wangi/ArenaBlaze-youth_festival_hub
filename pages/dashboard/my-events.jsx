@@ -79,7 +79,7 @@ export default function MyEvents() {
   };
 
   const handleDownloadPDF = async (event) => {
-    generateEventPDF(event);
+    await generateEventPDF(event);
   };
 
   const getStatusColor = (status) => {
@@ -121,7 +121,7 @@ export default function MyEvents() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white text-black font-black uppercase">
-        Scanning DB...
+        Syncing data...
       </div>
     );
   }
@@ -145,14 +145,14 @@ export default function MyEvents() {
           {error && <div className="bg-red-100 border-4 border-red-500 p-6 mb-8 font-black uppercase">⚠️ {error}</div>}
 
           {events.length === 0 ? (
-            <div className="bg-neon-yellow rounded-[2rem] border-4 border-black p-12 text-center shadow-[8px_8px_0px_#000]">
+            <div className="bg-neon-yellow rounded-4xl border-4 border-black p-12 text-center shadow-[8px_8px_0px_#000]">
               <p className="font-bold text-lg mb-8 uppercase">You haven't initiated any registrations yet.</p>
               <button onClick={() => router.push('/dashboard')} className="bg-black text-white font-black uppercase px-8 py-4 border-4 border-black hover:bg-white hover:text-black transition-all">Browse Events →</button>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-8">
               {events.map((event) => (
-                <div key={event._id} className="bg-white border-4 border-black rounded-[2rem] overflow-hidden shadow-[8px_8px_0px_#000] p-6">
+                <div key={event.id} className="bg-white border-4 border-black rounded-4xl overflow-hidden shadow-[8px_8px_0px_#000] p-6">
                   <div className="flex justify-between items-start mb-6">
                     <div className="flex-1">
                       <div className="flex items-center gap-3">
@@ -225,7 +225,7 @@ export default function MyEvents() {
 
                       <div className="mt-auto flex gap-3 pt-6">
                         <button onClick={() => handleDownloadPDF(event)} className="bg-black text-white px-4 py-3 border-4 border-black font-black uppercase text-xs cursor-pointer rounded-xl shadow-[4px_4px_0px_#000] flex-1">Receipt</button>
-                        {event.status === 'Pending' && <button onClick={() => handleDeleteClick(event._id)} className="bg-red-500 text-black px-4 py-3 border-4 border-black font-black uppercase text-xs cursor-pointer rounded-xl shadow-[4px_4px_0px_#000] flex-1">Delete</button>}
+                        {event.status === 'Pending' && <button onClick={() => handleDeleteClick(event.id)} className="bg-red-500 text-black px-4 py-3 border-4 border-black font-black uppercase text-xs cursor-pointer rounded-xl shadow-[4px_4px_0px_#000] flex-1">Delete</button>}
                       </div>
                     </div>
                   </div>

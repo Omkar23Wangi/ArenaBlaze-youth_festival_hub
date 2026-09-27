@@ -76,7 +76,7 @@ export default function Register() {
   const uploadToCloudinary = async (file) => {
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('upload_preset', process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'arenablaze'); // Ensure this is an unsigned preset in Cloudinary
+    formData.append('upload_preset', process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'arenablaze'); 
     formData.append('folder', 'arenablaze');
 
     try {
@@ -240,7 +240,7 @@ export default function Register() {
         <div className="absolute top-1/4 -left-32 w-64 h-64 bg-black rounded-full z-0 opacity-5 blur-[100px]"></div>
 
         <div className="max-w-4xl mx-auto relative z-10">
-          {/* Header */}
+          {}
           <div className="text-center mb-6 sm:mb-12">
             <div className="w-32 sm:w-48 mx-auto">
               <img src="/logo.png" alt="Logo" className="w-full h-auto object-contain" />
@@ -251,7 +251,7 @@ export default function Register() {
             <p className="text-sm sm:text-lg font-bold uppercase mt-2 sm:mt-4 text-gray-400">Join Arena Blaze Tournaments</p>
           </div>
 
-          {/* Registration Form */}
+          {}
           <div className="bg-white text-black border-4 border-black rounded-[1.5rem] sm:rounded-[2rem] shadow-[8px_8px_0px_#000] sm:shadow-[16px_16px_0px_#000] p-5 sm:p-10">
             {error && (
               <div className="bg-white border-4 border-red-500 text-black px-4 py-4 mb-8 shadow-[4px_4px_0px_#ef4444] font-bold">
@@ -263,7 +263,7 @@ export default function Register() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-8">
-              {/* Personal Information */}
+              {}
               <div className="bg-white rounded-2xl p-6 border-4 border-black shadow-[4px_4px_0px_#000]">
                 <div className="flex justify-between items-center mb-6">
                   <h3 className="text-2xl font-black uppercase flex items-center gap-3">
@@ -331,7 +331,7 @@ export default function Register() {
                 </div>
               </div>
 
-              {/* Address Information */}
+              {}
               <div className="bg-white rounded-2xl p-6 border-4 border-black shadow-[4px_4px_0px_#000]">
                 <h3 className="text-2xl font-black uppercase mb-6 flex items-center gap-3">
                   <span className="text-3xl bg-neon-yellow w-12 h-12 flex items-center justify-center rounded-xl border-2 border-black"><FaLocationDot /></span>
@@ -363,7 +363,7 @@ export default function Register() {
                 </div>
               </div>
 
-              {/* OTP Verification */}
+              {}
               {!otpSent ? (
                 <div className="bg-white rounded-2xl p-6 border-4 border-black shadow-[4px_4px_0px_#000]">
                   <h3 className="text-2xl font-black uppercase mb-6 flex items-center gap-3">
@@ -409,7 +409,7 @@ export default function Register() {
                 </div>
               ) : null}
 
-              {/* Password */}
+              {}
               <div className="bg-white rounded-2xl p-6 border-4 border-black shadow-[4px_4px_0px_#000]">
                 <h3 className="text-2xl font-black uppercase mb-6 flex items-center gap-3">
                   <span className="text-3xl bg-neon-yellow w-12 h-12 flex items-center justify-center rounded-xl border-2 border-black"><FaLock /></span>
@@ -440,7 +440,7 @@ export default function Register() {
                 </div>
               </div>
 
-              {/* Submit Button */}
+              {}
               <div className="flex flex-col items-center gap-6 mt-8">
                 <button type="submit" disabled={loading || !otpVerified || uploadingImage}
                   className="w-full md:w-auto bg-neon-yellow text-black border-4 border-black font-black uppercase text-2xl px-12 py-6 rounded-xl shadow-[8px_8px_0px_#000] hover:-translate-y-1 hover:shadow-[12px_12px_0px_#000] active:translate-y-1 active:shadow-[4px_4px_0px_#000] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-4"

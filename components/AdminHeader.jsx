@@ -29,7 +29,7 @@ export default function AdminHeader() {
     return (
         <header className="bg-black text-white border-b-2 border-neon-yellow sticky top-0 z-50 backdrop-blur-md bg-black/95">
             <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-3 sm:py-5 flex justify-between items-center">
-                {/* Left Section: Toggle + Logo */}
+                {}
                 <div className="flex items-center gap-4 sm:gap-6">
                     <button
                         onClick={toggleSidebar}

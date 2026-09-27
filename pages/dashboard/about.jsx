@@ -40,7 +40,7 @@ export default function About() {
       <Head>
         <title>About Us - Arena Blaze</title>
       </Head>
-      {/* Background Decor */}
+      {}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-10 overflow-hidden z-0">
         <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-neon-yellow rounded-full blur-[120px]"></div>
         <div className="absolute bottom-[20%] left-[-5%] w-[300px] h-[300px] bg-white rounded-full blur-[100px]"></div>
@@ -54,7 +54,7 @@ export default function About() {
         <main className="flex-1 p-6 lg:p-16 relative">
           <div className="max-w-6xl mx-auto">
 
-            {/* Hero Section */}
+            {}
             <section className="mb-20 text-center lg:text-left flex flex-col lg:flex-row items-center gap-12">
               <div className="flex-1">
                 <div className="inline-block px-4 py-1 border border-neon-yellow rounded-full text-[10px] font-black uppercase tracking-[0.3em] text-neon-yellow mb-6 animate-pulse">
@@ -67,7 +67,7 @@ export default function About() {
                   ArenaBlaze is not just a festival; it's a movement. We provide the stage where passion meets purpose, and discipline transforms into excellence.
                 </p>
               </div>
-              <div className="flex-shrink-0 w-64 h-64 border-4 border-white rounded-[2.5rem] rotate-3 p-4 bg-black relative overflow-hidden group hover:rotate-0 transition-transform duration-500 shadow-[20px_20px_0px_#DFFF00]">
+              <div className="shrink-0 w-64 h-64 border-4 border-white rounded-[2.5rem] rotate-3 p-4 bg-black relative overflow-hidden group hover:rotate-0 transition-transform duration-500 shadow-[20px_20px_0px_#DFFF00]">
                 <img src="/logo1.png" alt="ArenaBlaze Branding" className="w-full h-full object-contain grayscale group-hover:grayscale-0 transition-all duration-300" />
               </div>
             </section>
@@ -108,7 +108,7 @@ export default function About() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {pillars.map((pillar, idx) => (
-                  <div key={idx} className={`bg-black border-2 ${pillar.color} rounded-[2rem] p-8 hover:-translate-y-3 transition-all duration-300 group`}>
+                  <div key={idx} className={`bg-black border-2 ${pillar.color} rounded-4xl p-8 hover:-translate-y-3 transition-all duration-300 group`}>
                     <div className="mb-6 bg-black w-16 h-16 rounded-2xl flex items-center justify-center group-hover:bg-gray-700 transition-colors group-hover:rotate-12">
                       {pillar.icon}
                     </div>

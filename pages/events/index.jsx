@@ -6,7 +6,6 @@ import Head from 'next/head';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Sidebar from '@/components/Sidebar';
-import { eventsList } from '@/data/events';
 import { GiDramaMasks, GiPalette, GiTrophyCup, GiWhiteBook } from 'react-icons/gi';
 import { PiGameControllerFill } from "react-icons/pi";
 
@@ -19,7 +18,7 @@ export default function AllEvents() {
     const [authenticated, setAuthenticated] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [displayEvents, setDisplayEvents] = useState(eventsList);
+    const [displayEvents, setDisplayEvents] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -42,14 +41,7 @@ export default function AllEvents() {
             const res = await fetch('/api/events/dynamic');
             const data = await res.json();
             if (data.success) {
-                // Combine static and dynamic events, avoiding duplicates by ID
-                const combined = [...eventsList];
-                data.events.forEach(dynEvent => {
-                    if (!combined.some(e => e.id === dynEvent.id)) {
-                        combined.push(dynEvent);
-                    }
-                });
-                setDisplayEvents(combined);
+                setDisplayEvents(data.events);
             }
         } catch (error) {
             console.error('Error fetching events:', error);
@@ -96,13 +88,13 @@ export default function AllEvents() {
                     <main className="flex-1 p-6 lg:p-10 relative overflow-hidden">
                         <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-[0.03] pointer-events-none -z-10"></div>
 
-                        {/* Geometric Background Shapes */}
+                        {}
                         <div className="absolute top-0 right-0 w-[150vw] md:w-[70vw] h-[150vh] md:h-[120vh] bg-neon-yellow rounded-l-[100rem] z-0 transform translate-x-1/2 -translate-y-1/4 shadow-[0_0_100px_rgba(223,255,0,0.5)] overflow-hidden pointer-events-none">
                             <img src="/paint.png" alt="Decorative" className="w-[400px] h-[400px] mt-30 ml-10 " />
                         </div>
                         <div className="absolute bottom-0 left-0 w-[150vw] md:w-[70vw] h-[150vh] md:h-[120vh] bg-neon-yellow rounded-r-[100rem] z-0 transform -translate-x-1/2 translate-y-1/4 shadow-[0_0_100px_rgba(223,255,0,0.5)] overflow-hidden pointer-events-none"></div>
 
-                        {/* Header Section */}
+                        {}
                         <div className="relative z-10 mb-10">
                             <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-8">
                                 <div>
@@ -131,7 +123,7 @@ export default function AllEvents() {
                                 </div>
                             </div>
 
-                            {/* Category Filter Pills */}
+                            {}
                             <div className="flex flex-wrap gap-4 mb-10 relative z-10">
                                 <button
                                     onClick={() => setSelectedCategory(null)}
@@ -150,7 +142,7 @@ export default function AllEvents() {
                                 ))}
                             </div>
 
-                            {/* Events Grid */}
+                            {}
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                                 {loading ? (
                                     Array(6).fill(0).map((_, i) => <EventCardSkeleton key={i} />)

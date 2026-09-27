@@ -1,6 +1,6 @@
-import connectDB from '@/lib/mongodb';
-import Event from '@/models/Event';
-import EventSettings from '@/models/EventSettings';
+import { db } from '@/configs/db';
+import { events, eventSettings } from '@/configs/schema';
+import { eq } from 'drizzle-orm';
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
@@ -8,8 +8,6 @@ export default async function handler(req, res) {
     }
 
     try {
-        await connectDB();
-
         const {
             name,
             category,
@@ -20,48 +18,60 @@ export default async function handler(req, res) {
             history,
             rules,
             image,
-            requiredFields
+            requiredFields,
+            availableSeats
         } = req.body;
 
         if (!name || !category || !participationType || !description) {
             return res.status(400).json({ message: 'Missing required fields' });
         }
 
-        // Generate ID from name
-        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        let id = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        if (!id) {
+            id = `event-${Date.now()}`;
+        }
 
-        const newEvent = new Event({
+        // Check if event with this ID already exists
+        const [existing] = await db.select().from(events).where(eq(events.id, id)).limit(1);
+        if (existing) {
+            id = `${id}-${Math.floor(1000 + Math.random() * 9000)}`;
+        }
+
+        const [newEvent] = await db.insert(events).values({
             id,
-            name,
-            category,
-            participationType,
+            name: name.trim(),
+            category: category || 'Cultural',
+            participationType: participationType || 'Both',
             maxParticipants: parseInt(maxParticipants) || 1,
             minParticipants: parseInt(minParticipants) || 1,
-            description,
-            history,
-            rules: Array.isArray(rules) ? rules : [],
-            image,
+            description: description.trim(),
+            history: history ? history.trim() : '',
+            rules: Array.isArray(rules) ? rules.filter(r => typeof r === 'string' && r.trim() !== '') : [],
+            image: image || '',
             requiredFields: Array.isArray(requiredFields) ? requiredFields : ['name', 'age', 'phoneNumber', 'rollNumber', 'department']
-        });
+        }).returning();
 
-        await newEvent.save();
+        const parsedSeats = (availableSeats !== undefined && availableSeats !== null && availableSeats !== '') ? parseInt(availableSeats) : null;
 
-        // Create default settings for the new event
-        const defaultSettings = new EventSettings({
-            eventId: id,
-            isActive: false,
-            allowedParticipationType: participationType || 'Both',
-            winningPrizes: []
-        });
+        // Create associated event settings record
+        const [existingSetting] = await db.select().from(eventSettings).where(eq(eventSettings.eventId, id)).limit(1);
+        if (!existingSetting) {
+            await db.insert(eventSettings).values({
+                eventId: id,
+                isActive: false,
+                allowedParticipationType: participationType || 'Both',
+                winningPrizes: [],
+                availableSeats: parsedSeats,
+                totalSeats: parsedSeats
+            });
+        }
 
-        await defaultSettings.save();
-
-        res.status(201).json({ message: 'Event created successfully', event: newEvent });
+        return res.status(201).json({ success: true, message: 'Event created successfully', event: newEvent });
     } catch (error) {
         console.error('Error adding event:', error);
-        if (error.code === 11000) {
+        if (error.code === '23505') {
             return res.status(400).json({ message: 'An event with this name already exists' });
         }
-        res.status(500).json({ message: 'Error creating event', error: error.message });
+        return res.status(500).json({ message: 'Error creating event', error: error.message });
     }
 }

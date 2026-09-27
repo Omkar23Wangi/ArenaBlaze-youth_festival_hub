@@ -4,12 +4,12 @@ import Head from 'next/head';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Sidebar from '@/components/Sidebar';
-import { eventsList } from '@/data/events';
 import { useToast } from '@/context/ToastContext';
 import { useLoading } from '@/context/LoadingContext';
 import { IoCalendarSharp, IoLocationSharp, IoClose, IoStatsChart, IoInformationCircle, IoSearch } from "react-icons/io5";
 import { GiConsoleController } from 'react-icons/gi';
-import { RiMenuSearchLine } from 'react-icons/ri';
+import { RiMenuSearchLine } from 'react-icons/ri';
+
 const DonutChart = ({ data, size = 80, strokeWidth = 8, onClick }) => {
     const totalVotes = data.reduce((acc, curr) => acc + (curr.count || 0), 0);
     const progressPercent = Math.min(100, totalVotes);
@@ -77,6 +77,8 @@ export default function EventRequest() {
     const [statsLoading, setStatsLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
 
+    const [eventsListState, setEventsListState] = useState([]);
+
     useEffect(() => {
         const token = localStorage.getItem('token');
         const userData = localStorage.getItem('user');
@@ -88,7 +90,18 @@ export default function EventRequest() {
 
         setUser(JSON.parse(userData));
         fetchRequestStats();
+        fetchEvents();
     }, [router]);
+
+    const fetchEvents = async () => {
+        try {
+            const res = await fetch('/api/events/dynamic');
+            const data = await res.json();
+            if (data.success) {
+                setEventsListState(data.events);
+            }
+        } catch (e) {}
+    };
 
     const fetchRequestStats = async () => {
         try {
@@ -134,7 +147,7 @@ export default function EventRequest() {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    userId: user.id || user._id,
+                    userId: user.id,
                     userName: user.name,
                     eventId: selectedEvent.id,
                     eventName: selectedEvent.name,
@@ -164,7 +177,7 @@ export default function EventRequest() {
         return requestStats.filter(stat => stat.eventId === eventId).sort((a, b) => b.count - a.count);
     };
 
-    const filteredEvents = eventsList.filter(event =>
+    const filteredEvents = eventsListState.filter(event =>
         event.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (event.category && event.category.toLowerCase().includes(searchQuery.toLowerCase()))
     );
@@ -199,7 +212,7 @@ export default function EventRequest() {
                                 </div>
                             </div>
 
-                            {/* Search Bar */}
+                            {}
                             <div className="relative mb-8">
                                 <span className="absolute left-5 top-1/2 -translate-y-1/2 text-2xl text-gray-400 pointer-events-none">
                                     <RiMenuSearchLine className='text-gray-500' />
@@ -226,7 +239,7 @@ export default function EventRequest() {
                                     const topPlace = eventStats.length > 0 ? eventStats[0] : null;
 
                                     return (
-                                        <div key={event.id} className="bg-white rounded-[2rem] border-4 border-black shadow-[10px_10px_0px_#000] overflow-hidden flex flex-col group hover:-translate-y-2 hover:shadow-[14px_14px_0px_#DFFF00] transition-all duration-500">
+                                        <div key={event.id} className="bg-white rounded-4xl border-4 border-black shadow-[10px_10px_0px_#000] overflow-hidden flex flex-col group hover:-translate-y-2 hover:shadow-[14px_14px_0px_#DFFF00] transition-all duration-500">
                                             <div className="relative h-64 overflow-hidden bg-black">
                                                 {event.image ? (
                                                     <img src={event.image} alt={event.name} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700" />
@@ -237,7 +250,7 @@ export default function EventRequest() {
                                                     {event.category}
                                                 </div>
 
-                                                {/* Donut Chart Overlay */}
+                                                {}
                                                 {eventStats.length > 0 && (
                                                     <div className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm p-3 rounded-2xl border-2 border-black shadow-lg transform group-hover:scale-110 transition-transform duration-300">
                                                         <DonutChart
@@ -254,7 +267,7 @@ export default function EventRequest() {
                                             <div className="p-6 flex-1 flex flex-col">
                                                 <h3 className="text-2xl font-black uppercase mb-4 leading-tight tracking-tight">{event.name}</h3>
 
-                                                {/* Top Voted Location Display */}
+                                                {}
                                                 <div className="bg-gray-50 rounded-2xl p-4 border-2 border-black/5 mb-6">
                                                     {topPlace ? (
                                                         <div className="space-y-4">
@@ -276,7 +289,7 @@ export default function EventRequest() {
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden border border-black/5 p-[2px]">
+                                                            <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden border border-black/5 p-0.5">
                                                                 <div
                                                                     className="h-full bg-black rounded-full transition-all duration-1000"
                                                                     style={{ width: `${topPlace.percentage}%` }}
@@ -320,9 +333,9 @@ export default function EventRequest() {
                 <Footer />
             </div>
 
-            {/* Voting Details Modal */}
+            {}
             {isDetailsModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-black/90 backdrop-blur-xl" onClick={handleCloseModal}></div>
                     <div className="bg-white w-full max-w-2xl rounded-[3rem] border-8 border-black shadow-[20px_20px_0px_#DFFF00] relative z-110 overflow-hidden transform animate-modal-in">
                         <div className="bg-black p-8 text-white flex justify-between items-center">
@@ -381,7 +394,7 @@ export default function EventRequest() {
                                 </table>
                             </div>
 
-                            <div className="mt-8 bg-gray-50 p-6 rounded-[2rem] border-2 border-dashed border-black/10 flex items-center gap-4">
+                            <div className="mt-8 bg-gray-50 p-6 rounded-4xl border-2 border-dashed border-black/10 flex items-center gap-4">
                                 <div className="text-3xl text-neon-yellow bg-black p-3 rounded-2xl"><IoInformationCircle /></div>
                                 <p className="text-[10px] font-black text-gray-500 uppercase leading-relaxed">
                                     Our algorithms prioritize activation for cities exceeding 100 verified requests. Share this event with your local community to accelerate deployment in {getStatsByEvent(selectedEvent?.id)[0]?.place || 'your area'}.
@@ -392,9 +405,9 @@ export default function EventRequest() {
                 </div>
             )}
 
-            {/* Request Modal (Original) */}
+            {}
             {isModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={handleCloseModal}></div>
                     <div className="bg-white w-full max-w-md rounded-[2.5rem] border-8 border-black shadow-[20px_20px_0px_rgba(223,255,0,0.5)] relative z-110 overflow-hidden transform animate-modal-in">
                         <div className="bg-black p-6 text-white flex justify-between items-center">

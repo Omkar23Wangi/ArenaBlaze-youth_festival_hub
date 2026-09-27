@@ -1,7 +1,7 @@
-
-import connectDB from '@/lib/mongodb';
-import EventRegistration from '@/models/EventRegistration';
+import { db } from '@/configs/db';
+import { eventRegistrations } from '@/configs/schema';
 import jwt from 'jsonwebtoken';
+import { eq, and } from 'drizzle-orm';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
@@ -11,8 +11,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    await connectDB();
-
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
       return res.status(401).json({ message: 'Unauthorized - No token provided' });
@@ -35,14 +33,15 @@ export default async function handler(req, res) {
       return res.status(400).json({ message: 'Registration ID is required' });
     }
 
-    const registration = await EventRegistration.findOneAndUpdate(
-      {
-        _id: id,
-        userId: decoded.userId
-      },
-      { status: 'Deleted' },
-      { new: true }
-    );
+    const [registration] = await db.update(eventRegistrations)
+      .set({ status: 'Deleted' })
+      .where(
+        and(
+          eq(eventRegistrations.id, Number(id)),
+          eq(eventRegistrations.userId, Number(decoded.userId))
+        )
+      )
+      .returning();
 
     if (!registration) {
       return res.status(404).json({ message: 'Registration not found or unauthorized' });
@@ -53,7 +52,6 @@ export default async function handler(req, res) {
       message: 'Registration deleted successfully'
     });
   } catch (error) {
-
     res.status(500).json({
       message: 'Server error',
       error: error.message

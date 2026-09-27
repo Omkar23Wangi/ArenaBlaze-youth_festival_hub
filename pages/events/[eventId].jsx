@@ -6,9 +6,9 @@ import Head from 'next/head';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Sidebar from '@/components/Sidebar';
-import { getEventById } from '@/data/events';
 import { generateEventPDF } from '@/utils/pdfGenerator';
 import { formatDate } from '@/utils/dateFormatter';
+import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 
 export default function EventDetails() {
     const router = useRouter();
@@ -33,13 +33,7 @@ export default function EventDetails() {
         setUser(JSON.parse(userData));
 
         if (eventId) {
-            const eventData = getEventById(eventId);
-            if (eventData) {
-                setEvent(eventData);
-                fetchSettings(eventId);
-            } else {
-                fetchDynamicEvent(eventId);
-            }
+            fetchDynamicEvent(eventId);
         }
     }, [eventId, router]);
 
@@ -70,8 +64,9 @@ export default function EventDetails() {
     };
 
     const isRegistrationClosed = () => {
-        if (!settings) return true; // Default to closed while loading
+        if (!settings) return true; 
         if (!settings.isActive) return true;
+        if (settings.availableSeats !== null && settings.availableSeats !== undefined && Number(settings.availableSeats) <= 0) return true;
         if (settings.lastDateForRegistration) {
             const lastDate = new Date(settings.lastDateForRegistration);
             const today = new Date();
@@ -194,7 +189,7 @@ export default function EventDetails() {
                 const data = await response.json();
                 if (response.ok) {
                     showToast('Registration successful!', 'success');
-                    generateEventPDF(data.registration);
+                    await generateEventPDF(data.registration);
                     router.push('/dashboard/my-events');
                 } else {
                     setError(data.message || 'Submission failed.');
@@ -206,7 +201,7 @@ export default function EventDetails() {
                 await completeRegistration();
             } else {
                 const options = {
-                    key: 'rzp_test_SbpLyLPqJtWacX', // TEST_API_KEY
+                    key: 'rzp_test_SbpLyLPqJtWacX', 
                     amount: orderData.order.amount,
                     currency: orderData.order.currency || "INR",
                     name: "Arena Blaze",
@@ -231,7 +226,7 @@ export default function EventDetails() {
                         contact: user.phoneNumber || ''
                     },
                     theme: {
-                        color: "#DFFF00" // neon-yellow
+                        color: "#DFFF00" 
                     }
                 };
                 const rzp = new window.Razorpay(options);
@@ -261,7 +256,7 @@ export default function EventDetails() {
                 <div className="flex flex-1 relative z-10 w-full overflow-y-auto">
                     <Sidebar className="hidden lg:block" />
                     <main className="flex-1 p-6 lg:p-10 relative overflow-hidden">
-                        {/* Background decoration */}
+                        {}
                         <div className="absolute top-0 right-0 w-[150vw] md:w-[70vw] h-[150vh] bg-neon-yellow rounded-l-[100rem] z-0 transform translate-x-1/2 -translate-y-1/4 opacity-20 pointer-events-none"></div>
 
                         <button onClick={() => router.back()} className="relative z-10 bg-black text-white px-4 py-2 rounded-lg mb-8 shadow-[4px_4px_0px_#000]">← Return</button>
@@ -290,12 +285,13 @@ export default function EventDetails() {
                                         </div>
 
                                         <div className="space-y-6">
-                                            {settings && !closed && (
+                                            {settings && (
                                                 <div className="bg-white border-4 border-black p-6 shadow-[6px_6px_0px_#000] rounded-2xl">
                                                     <h3 className="font-black uppercase text-center border-b-2 border-black pb-2 mb-4">Details & Fees</h3>
                                                     <div className="space-y-2 text-sm font-bold uppercase">
                                                         <p>Date: <span className="text-gray-500">{settings.eventDate ? formatDate(settings.eventDate) : 'TBA'}</span></p>
                                                         <p>Fee: <span className="text-gray-500">₹{event.participationType === 'Both' && (!settings.allowedParticipationType || settings.allowedParticipationType === 'Both') ? `Solo: ${settings.soloFee || 'Free'} | Group: ${settings.groupFee || 'Free'}` : (settings.allowedParticipationType === 'Solo' ? `Solo: ${settings.soloFee || 'Free'}` : (settings.allowedParticipationType === 'Group' ? `Group: ${settings.groupFee || 'Free'}` : (settings.registrationFee || 'Free')))}</span></p>
+                                                        <p>Available Seats: <span className={settings.availableSeats !== null && settings.availableSeats !== undefined && Number(settings.availableSeats) <= 5 ? "text-red-600 font-extrabold" : "text-gray-500"}>{settings.availableSeats !== null && settings.availableSeats !== undefined ? (Number(settings.availableSeats) > 0 ? settings.availableSeats : '0 (Seats Full)') : 'Unlimited'}</span></p>
                                                         <div className="flex flex-col gap-1">
                                                             <span className="text-black ">Prizes:</span>
                                                             <div className="text-gray-500 pl-4 border-l-2 border-neon-yellow mt-1">
@@ -356,7 +352,7 @@ export default function EventDetails() {
                                                 <div className="flex justify-between items-center mb-4 pb-2 border-b-2 border-black">
                                                     <h3 className="text-xl font-black uppercase">Participant {i + 1}</h3>
                                                     {participationType !== 'Solo' && participants.length > (event.minParticipants || 1) && (
-                                                        <button type="button" onClick={() => handleRemoveParticipant(i)} className="bg-red-500 text-white font-black uppercase px-3 py-1 border-2 border-black rounded shadow-[2px_2px_0px_#000] text-sm hover:-translate-y-[2px] transition-all">Remove</button>
+                                                        <button type="button" onClick={() => handleRemoveParticipant(i)} className="bg-red-500 text-white font-black uppercase px-3 py-1 border-2 border-black rounded shadow-[2px_2px_0px_#000] text-sm hover:-translate-y-0.5 transition-all">Remove</button>
                                                     )}
                                                 </div>
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -381,11 +377,17 @@ export default function EventDetails() {
                                         )}
 
                                         <div className="flex gap-4">
-                                            <button type="button" onClick={() => setShowRegistration(false)} className="flex-1 bg-white border-4 cursor-pointer border-black font-black uppercase py-4 rounded-xl shadow-[4px_4px_0px_#000]">Cancel</button>
-                                            <button type="submit" disabled={loading} className="flex-2 bg-neon-yellow border-4 cursor-pointer border-black font-black uppercase py-4 rounded-xl shadow-[4px_4px_0px_#000]">
-                                                {loading ? 'Processing...' : 'Complete Registration'}
+                                            <button type="button" disabled={loading} onClick={() => setShowRegistration(false)} className="flex-1 bg-white border-4 cursor-pointer border-black font-black uppercase py-4 rounded-xl shadow-[4px_4px_0px_#000] disabled:opacity-50">Cancel</button>
+                                            <button type="submit" disabled={loading} className="flex-2 bg-neon-yellow border-4 cursor-pointer border-black font-black uppercase py-4 rounded-xl shadow-[4px_4px_0px_#000] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                                                {loading ? (
+                                                    <>
+                                                        <AiOutlineLoading3Quarters className="animate-spin text-lg" />
+                                                        Processing...
+                                                    </>
+                                                ) : (
+                                                    'Complete Registration'
+                                                )}
                                             </button>
-
                                         </div>
                                         <p className='text-xs font-bold uppercase tracking-wider text-red-500'>*Please check your email for the payment details. Once the payment is completed, it will not be refunded or reclaimed, even if the event registration is deleted by you.
                                         </p>

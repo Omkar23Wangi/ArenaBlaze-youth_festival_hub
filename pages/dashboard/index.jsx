@@ -8,7 +8,6 @@ import Footer from '@/components/Footer';
 import Sidebar from '@/components/Sidebar';
 import { GiDramaMasks, GiPalette, GiTrophyCup, GiWhiteBook } from 'react-icons/gi';
 import { PiGameControllerFill } from "react-icons/pi";
-import { getEventById } from '@/data/events';
 import { formatDate } from '@/utils/dateFormatter';
 
 export default function Dashboard() {
@@ -16,7 +15,8 @@ export default function Dashboard() {
   const [user, setUser] = useState(null);
   const [activeEvents, setActiveEvents] = useState([]);
 
-  useEffect(() => {
+  useEffect(() => {
+
     const token = localStorage.getItem('token');
     const userData = localStorage.getItem('user');
 
@@ -74,15 +74,15 @@ export default function Dashboard() {
           <Sidebar />
 
           <main className="flex-1 p-4 sm:p-6 md:p-10 relative overflow-hidden">
-            {/* Geometric Background Shapes for Main Content - Scaled down for mobile */}
-            <div className="absolute top-0 right-0 w-[100vw] md:w-[70vw] h-[100vh] md:h-[120vh] bg-neon-yellow rounded-l-[100rem] z-0 transform translate-x-1/2 -translate-y-1/4 shadow-[0_0_100px_rgba(223,255,0,0.5)] overflow-hidden pointer-events-none opacity-50 sm:opacity-100">
+            {}
+            <div className="absolute top-0 right-0 w-screen md:w-[70vw] h-screen md:h-[120vh] bg-neon-yellow rounded-l-[100rem] z-0 transform translate-x-1/2 -translate-y-1/4 shadow-[0_0_100px_rgba(223,255,0,0.5)] overflow-hidden pointer-events-none opacity-50 sm:opacity-100">
               <img src="/circle.png" alt="Circle" className="w-[300px] sm:w-[600px] h-auto mt-20 sm:mt-40 ml-5 sm:ml-10 " />
             </div>
-            <div className="absolute bottom-0 left-0 w-[100vw] md:w-[70vw] h-[100vh] md:h-[120vh] bg-neon-yellow rounded-r-[100rem] z-0 transform -translate-x-1/2 translate-y-1/4 shadow-[0_0_100px_rgba(223,255,0,0.5)] overflow-hidden pointer-events-none opacity-50 sm:opacity-100"></div>
-            <div className="hidden lg:block absolute bottom-0 right-0 w-[40rem] h-[40rem] bg-black rounded-tl-[100rem] z-0 pointer-events-none"></div>
+            <div className="absolute bottom-0 left-0 w-screen md:w-[70vw] h-screen md:h-[120vh] bg-neon-yellow rounded-r-[100rem] z-0 transform -translate-x-1/2 translate-y-1/4 shadow-[0_0_100px_rgba(223,255,0,0.5)] overflow-hidden pointer-events-none opacity-50 sm:opacity-100"></div>
+            <div className="hidden lg:block absolute bottom-0 right-0 w-160 h-160 bg-black rounded-tl-[100rem] z-0 pointer-events-none"></div>
 
-            {/* Welcome Section */}
-            <div className="relative z-10 bg-black text-white rounded-[1.5rem] sm:rounded-[2rem] p-6 sm:p-8 md:p-12 mb-8 sm:mb-10 shadow-[6px_6px_0px_#DFFF00] sm:shadow-[8px_8px_0px_#DFFF00] border-4 border-black overflow-hidden group">
+            {}
+            <div className="relative z-10 bg-black text-white rounded-3xl sm:rounded-4xl p-6 sm:p-8 md:p-12 mb-8 sm:mb-10 shadow-[6px_6px_0px_#DFFF00] sm:shadow-[8px_8px_0px_#DFFF00] border-4 border-black overflow-hidden group">
               <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-10 pointer-events-none"></div>
 
               <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8 relative z-10">
@@ -114,20 +114,21 @@ export default function Dashboard() {
                   Opening Events
                 </h2>
                 <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-                  {activeEvents.map((setting) => {
-                    const eventData = getEventById(setting.eventId);
-                    if (!eventData) return null;
+                  {activeEvents.map((item) => {
+                    const setting = item.settings || item;
+                    const eventData = item.name ? item : (item.settings || item);
+                    const eventId = item.id || setting.eventId;
                     return (
-                      <div key={setting.eventId} className="bg-white rounded-[2rem] border-4 border-black shadow-[8px_8px_0px_#000] overflow-hidden flex flex-col hover:-translate-y-2 hover:shadow-[12px_12px_0px_#DFFF00] transition-all">
+                      <div key={eventId} className="bg-white rounded-4xl border-4 border-black shadow-[8px_8px_0px_#000] overflow-hidden flex flex-col hover:-translate-y-2 hover:shadow-[12px_12px_0px_#DFFF00] transition-all">
                         {eventData.image ? (
-                          <img src={eventData.image} alt={eventData.name} className="w-full h-72 object-cover border-b-4 border-black" />
+                          <img src={eventData.image} alt={eventData.name || 'Event'} className="w-full h-72 object-cover border-b-4 border-black" />
                         ) : (
                           <div className="w-full h-48 bg-neon-yellow border-b-4 border-black flex items-center justify-center text-6xl">🏆</div>
                         )}
                         <div className="p-6 flex-1 flex flex-col">
-                          <h3 className="text-2xl font-black uppercase mb-2">{eventData.name}</h3>
+                          <h3 className="text-2xl font-black uppercase mb-2">{eventData.name || 'Event'}</h3>
                           <div className="font-bold text-sm uppercase mb-4 space-y-1">
-                            <p>Sector: <span className="text-gray-500">{eventData.category}</span></p>
+                            <p>Sector: <span className="text-gray-500">{eventData.category || 'General'}</span></p>
                             <p>Event Date: <span className="text-gray-500">{setting.eventDate ? formatDate(setting.eventDate) : 'TBA'}</span></p>
                             <p>Fee: <span className="text-gray-500">
                               {setting.registrationFee ? '₹' + setting.registrationFee :
@@ -149,7 +150,7 @@ export default function Dashboard() {
                             </div>
                             <p className="text-red-500 mt-2">deadline: {setting.lastDateForRegistration ? formatDate(setting.lastDateForRegistration) : 'TBA'}</p>
                           </div>
-                          <Link href={`/events/${setting.eventId}`} className="mt-auto block w-full text-center bg-black text-neon-yellow font-black uppercase py-3 border-2 border-black rounded-xl hover:bg-neon-yellow hover:text-black transition-colors">
+                          <Link href={`/events/${eventId}`} className="mt-auto block w-full text-center bg-black text-neon-yellow font-black uppercase py-3 border-2 border-black rounded-xl hover:bg-neon-yellow hover:text-black transition-colors">
                             View Details →
                           </Link>
                         </div>
@@ -167,7 +168,7 @@ export default function Dashboard() {
             <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10 text-black">
               {categories.map((cat, idx) => (
                 <Link key={idx} href={`/events?category=${cat.name}`}>
-                  <div className={`${cat.color} ${cat.textColor} rounded-[2rem] border-4 border-black shadow-[8px_8px_0px_#000] p-8 hover:-translate-y-2 hover:shadow-[12px_12px_0px_#DFFF00] transition-all cursor-pointer flex flex-col items-center sm:items-start group h-full`}>
+                  <div className={`${cat.color} ${cat.textColor} rounded-4xl border-4 border-black shadow-[8px_8px_0px_#000] p-8 hover:-translate-y-2 hover:shadow-[12px_12px_0px_#DFFF00] transition-all cursor-pointer flex flex-col items-center sm:items-start group h-full`}>
                     <div className={`w-16 h-16 ${cat.color === 'bg-black' ? 'bg-white text-black' : 'bg-black text-white'} rounded-2xl flex items-center justify-center text-4xl border-4 border-transparent group-hover:border-neon-yellow transition-colors shadow-[4px_4px_0px_#DFFF00] mb-6`}>
                       {cat.icon}
                     </div>
@@ -209,15 +210,15 @@ export default function Dashboard() {
                   <h3 className="text-2xl font-black uppercase mb-4">Operations Manual</h3>
                   <ul className="text-sm font-bold uppercase space-y-3 text-gray-700">
                     <li className="flex items-start gap-3">
-                      <span className="w-6 h-6 flex-shrink-0 bg-neon-yellow border-2 border-black rounded flex items-center justify-center">1</span>
+                      <span className="w-6 h-6 shrink-0 bg-neon-yellow border-2 border-black rounded flex items-center justify-center">1</span>
                       <span>Select a sector (Sports, Cultural, etc.) to begin.</span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <span className="w-6 h-6 flex-shrink-0 bg-white border-2 border-black rounded flex items-center justify-center">2</span>
+                      <span className="w-6 h-6 shrink-0 bg-white border-2 border-black rounded flex items-center justify-center">2</span>
                       <span>Browse core events and register yourself.</span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <span className="w-6 h-6 flex-shrink-0 bg-black text-white border-2 border-black rounded flex items-center justify-center">3</span>
+                      <span className="w-6 h-6 shrink-0 bg-black text-white border-2 border-black rounded flex items-center justify-center">3</span>
                       <span>Manage your registered events in "My Events".</span>
                     </li>
                   </ul>

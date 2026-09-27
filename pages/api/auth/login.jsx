@@ -1,10 +1,8 @@
-
-import connectDB from '@/lib/mongodb';
-import User from '@/models/User';
+import { db } from '@/configs/db';
+import { users, admins } from '@/configs/schema';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-
-import Admin from '@/models/Admin';
+import { eq } from 'drizzle-orm';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
@@ -20,9 +18,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ message: 'Please provide email and password' });
     }
 
-    await connectDB();
-
-    const adminUser = await Admin.findOne({ email });
+    const [adminUser] = await db.select().from(admins).where(eq(admins.email, email)).limit(1);
     if (adminUser) {
       const isAdminPasswordValid = await bcrypt.compare(password, adminUser.password);
       if (!isAdminPasswordValid) {
@@ -45,7 +41,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const user = await User.findOne({ email });
+    const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
     if (!user) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
@@ -68,15 +64,12 @@ export default async function handler(req, res) {
           message
         });
       } else {
-
-        user.isBlocked = false;
-        user.blockedUntil = null;
-        await user.save();
+        await db.update(users).set({ isBlocked: false, blockedUntil: null }).where(eq(users.id, user.id));
       }
     }
 
     const token = jwt.sign(
-      { userId: user._id, email: user.email, type: 'user' },
+      { userId: user.id, email: user.email, type: 'user' },
       JWT_SECRET,
       { expiresIn: '7d' }
     );
@@ -86,7 +79,7 @@ export default async function handler(req, res) {
       isAdmin: false,
       token,
       user: {
-        id: user._id,
+        id: user.id,
         name: user.name,
         email: user.email,
         phoneNumber: user.phoneNumber,
@@ -102,4 +95,3 @@ export default async function handler(req, res) {
     });
   }
 }
-

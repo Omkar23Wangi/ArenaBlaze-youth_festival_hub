@@ -1,10 +1,10 @@
-// Event Configuration - Stores event details and requirements
+
 export const eventsList = [
   {
     id: 'dance',
     name: 'Dance',
     category: 'Cultural',
-    participationType: 'Both', // Solo or Group
+    participationType: 'Both', 
     maxParticipants: 10,
     minParticipants: 1,
     description: 'Dance is a performing art form consisting of sequences of movement, either improvised or purposefully selected.',
@@ -23,7 +23,7 @@ export const eventsList = [
     name: 'Kabaddi',
     category: 'Sports',
     participationType: 'Both',
-    maxParticipants: 10, // 7 players + 3 substitutes
+    maxParticipants: 10, 
     minParticipants: 1,
     description: 'Kabaddi is a contact team sport that originated in ancient India.',
     history: 'Kabaddi has been played in India for over 4000 years. It gained international recognition after being included in Asian Games.',
@@ -33,7 +33,7 @@ export const eventsList = [
       'Players must chant "Kabaddi" continuously',
       'Physical contact is allowed'
     ],
-    image: '/kabbadi.jpg', // No image available, will show emoji fallback
+    image: '/kabbadi.jpg', 
     requiredFields: ['name', 'age', 'phoneNumber', 'weight', 'height', 'rollNumber', 'department']
   },
   {
@@ -41,7 +41,7 @@ export const eventsList = [
     name: 'Kho-Kho',
     category: 'Sports',
     participationType: 'Both',
-    maxParticipants: 12, // 9 players + 3 substitutes
+    maxParticipants: 12, 
     minParticipants: 1,
     description: 'Kho-Kho is a traditional Indian sport that is a form of tag.',
     history: 'Kho-Kho is one of the oldest outdoor sports in India, dating back to ancient times. It was played in different forms in Maharashtra.',
@@ -51,7 +51,7 @@ export const eventsList = [
       'Chasing and defending teams',
       'Players must touch to activate next player'
     ],
-    image: '/kho.jpg', // No image available, will show emoji fallback
+    image: '/kho.jpg', 
     requiredFields: ['name', 'age', 'phoneNumber', 'weight', 'height', 'rollNumber', 'department']
   },
   {
@@ -69,7 +69,7 @@ export const eventsList = [
       'Theme-based performance',
       'Appropriate costumes allowed'
     ],
-    image: '/mime.jpg', // No image available, will show emoji fallback
+    image: '/mime.jpg', 
     requiredFields: ['name', 'age', 'phoneNumber', 'rollNumber', 'department']
   },
   {
@@ -87,7 +87,7 @@ export const eventsList = [
       'Any genre allowed',
       'Karaoke or live music allowed'
     ],
-    image: '/sing.jpg', // No image available, will show emoji fallback
+    image: '/sing.jpg', 
     requiredFields: ['name', 'age', 'phoneNumber', 'rollNumber', 'department']
   },
   {
@@ -105,7 +105,7 @@ export const eventsList = [
       'Proper sports attire required',
       'Age category classification'
     ],
-    image: '/ath.jpg', // No image available, will show emoji fallback
+    image: '/ath.jpg', 
     requiredFields: ['name', 'age', 'phoneNumber', 'weight', 'height', 'rollNumber', 'department', 'gender']
   },
   {
@@ -123,7 +123,7 @@ export const eventsList = [
       'Time control: Rapid format',
       'Tournament knockout system'
     ],
-    image: '/chess.jpg', // No image available, will show emoji fallback
+    image: '/chess.jpg', 
     requiredFields: ['name', 'age', 'phoneNumber', 'rollNumber', 'department']
   },
   {
@@ -141,7 +141,7 @@ export const eventsList = [
       'Topic revealed 30 minutes before',
       'Judged on content and delivery'
     ],
-    image: '/debate.jpg', // No image available, will show emoji fallback
+    image: '/debate.jpg', 
     requiredFields: ['name', 'age', 'phoneNumber', 'rollNumber', 'department']
   },
   {
@@ -159,7 +159,7 @@ export const eventsList = [
       'Materials provided',
       'Theme-based competition'
     ],
-    image: '/rangoli.jpg', // No image available, will show emoji fallback
+    image: '/rangoli.jpg', 
     requiredFields: ['name', 'age', 'phoneNumber', 'rollNumber', 'department']
   },
   {
@@ -185,7 +185,7 @@ export const eventsList = [
     name: 'Cricket',
     category: 'Sports',
     participationType: 'Both',
-    maxParticipants: 15, // 11 players + 4 substitutes
+    maxParticipants: 15, 
     minParticipants: 1,
     description: 'Cricket is a bat-and-ball game played between two teams of eleven players.',
     history: 'Cricket originated in southeast England and became the national sport of England in the 18th century.',
@@ -203,7 +203,7 @@ export const eventsList = [
     name: 'Football',
     category: 'Sports',
     participationType: 'Both',
-    maxParticipants: 16, // 11 players + 5 substitutes
+    maxParticipants: 16, 
     minParticipants: 1,
     description: 'Football is a team sport played with a spherical ball between two teams of 11 players.',
     history: 'Modern football originated in Britain in the 19th century and has become the world\'s most popular sport.',
@@ -221,7 +221,7 @@ export const eventsList = [
     name: 'Volleyball',
     category: 'Sports',
     participationType: 'Both',
-    maxParticipants: 12, // 6 players + 6 substitutes
+    maxParticipants: 12, 
     minParticipants: 1,
     description: 'Volleyball is a team sport in which two teams of six players are separated by a net.',
     history: 'Volleyball was invented in 1895 by William G. Morgan as an indoor sport for businessmen.',
@@ -311,7 +311,7 @@ export const eventsList = [
     name: 'Basketball',
     category: 'Sports',
     participationType: 'Both',
-    maxParticipants: 12, // 5 players + 7 substitutes
+    maxParticipants: 12, 
     minParticipants: 1,
     description: 'Basketball is a team sport in which two teams, most commonly of five players each, opposing one another on a rectangular court.',
     history: 'Basketball was invented in 1891 by Dr. James Naismith in Springfield, Massachusetts.',
@@ -703,6 +703,6 @@ export const getEventById = (id) => {
 };
 
 export const getEventsByType = (type) => {
-  // For now, all events are available for both district and state levels
+  
   return eventsList;
 };

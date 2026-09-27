@@ -1,7 +1,5 @@
 
-/**
- * Centralized Email Templates for Arena Blaze
- */
+
 
 const getBaseTemplate = (content) => `
 <div style="background-color: #000000; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; border: 4px solid #DFFF00; border-radius: 20px;">
@@ -67,26 +65,137 @@ export const getContactTemplate = (name, email, message) => getBaseTemplate(`
   </div>
 `);
 
-export const getStatusUpdateTemplate = (userName, eventName, status, reason = "") => getBaseTemplate(`
-  <h2 style="color: #ffffff; font-size: 20px; font-weight: 800; text-transform: uppercase; margin-bottom: 10px;">Registration Update</h2>
-  <p style="color: #a0a0a0; font-size: 14px; margin-bottom: 25px;">Hello ${userName}, the status of your registration has been updated.</p>
-  
-  <div style="text-align: center; margin: 25px 0;">
-    <span style="background-color: ${status === 'Approved' ? '#DFFF00' : '#ff4444'}; color: #000; padding: 10px 25px; border-radius: 50px; font-weight: 900; text-transform: uppercase; font-size: 16px; letter-spacing: 1px;">
-      ${status}
-    </span>
+export const getStatusUpdateTemplate = (userName, eventName, status) => {
+  const statusConfig = {
+    'Approved': {
+      icon: '✅',
+      color: '#22c55e',
+      badge: '#22c55e',
+      badgeText: '#000',
+      headline: 'Documents Verified & Approved!',
+      message: `Great news! Your registration for <strong>${eventName}</strong> has been reviewed and approved by our admin team. Your participation is now confirmed.`,
+      action: 'You will receive your schedule details soon. Stay tuned for further updates.',
+    },
+    'Reported': {
+      icon: '📋',
+      color: '#3b82f6',
+      badge: '#3b82f6',
+      badgeText: '#fff',
+      headline: 'Check-In Reported Successfully',
+      message: `Your check-in for <strong>${eventName}</strong> has been marked as Reported. Our team has successfully recorded your attendance at the venue.`,
+      action: 'Please proceed to the designated event area and await further instructions from the event coordinators.',
+    },
+    '1st Winner': {
+      icon: '🥇',
+      color: '#f59e0b',
+      badge: '#f59e0b',
+      badgeText: '#000',
+      headline: 'Congratulations! You Won 1st Place!',
+      message: `🏆 Outstanding performance! You have been declared the <strong>1st Place Winner</strong> in <strong>${eventName}</strong>! Your exceptional talent and dedication have earned you this top honour.`,
+      action: 'Please report to the prize distribution counter with your registration ID to collect your trophy and prize.',
+    },
+    '2nd Winner': {
+      icon: '🥈',
+      color: '#94a3b8',
+      badge: '#94a3b8',
+      badgeText: '#000',
+      headline: 'Congratulations! You Won 2nd Place!',
+      message: `🎉 Brilliant performance! You have been declared the <strong>2nd Place Winner</strong> in <strong>${eventName}</strong>! Your skill and effort earned you a well-deserved silver position.`,
+      action: 'Please report to the prize distribution counter with your registration ID to collect your medal and prize.',
+    },
+    '3rd Winner': {
+      icon: '🥉',
+      color: '#cd7f32',
+      badge: '#cd7f32',
+      badgeText: '#fff',
+      headline: 'Congratulations! You Won 3rd Place!',
+      message: `🎊 Well done! You have been declared the <strong>3rd Place Winner</strong> in <strong>${eventName}</strong>! Your hard work and talent have paid off with a bronze finish.`,
+      action: 'Please report to the prize distribution counter with your registration ID to collect your medal and prize.',
+    },
+    'Runner Up': {
+      icon: '🏅',
+      color: '#a78bfa',
+      badge: '#a78bfa',
+      badgeText: '#000',
+      headline: 'Congratulations! Runner-Up Position!',
+      message: `You have been awarded the <strong>Runner-Up</strong> position in <strong>${eventName}</strong>! Your performance was commendable and came incredibly close to the top.`,
+      action: 'Please report to the prize distribution counter with your registration ID to collect your recognition award.',
+    },
+    'Completed': {
+      icon: '🎯',
+      color: '#10b981',
+      badge: '#10b981',
+      badgeText: '#fff',
+      headline: 'Event Participation Completed',
+      message: `Your participation in <strong>${eventName}</strong> has been marked as <strong>Completed</strong>. Thank you for being a part of Arena Blaze Youth Festival!`,
+      action: 'We hope you had a great experience. Stay connected for future events and festivals.',
+    },
+    'Cancelled': {
+      icon: '❌',
+      color: '#ef4444',
+      badge: '#ef4444',
+      badgeText: '#fff',
+      headline: 'Registration Cancelled',
+      message: `We regret to inform you that your registration for <strong>${eventName}</strong> has been <strong>cancelled</strong> by the admin team.`,
+      action: 'If you believe this is an error, please contact the event coordination team or reach out through our contact page.',
+    },
+    'Deleted': {
+      icon: '🗑️',
+      color: '#6b7280',
+      badge: '#6b7280',
+      badgeText: '#fff',
+      headline: 'Registration Removed',
+      message: `Your registration record for <strong>${eventName}</strong> has been removed from the system.`,
+      action: 'If you have any questions about this action, please contact our support team.',
+    },
+    'Pending': {
+      icon: '⏳',
+      color: '#f59e0b',
+      badge: '#f59e0b',
+      badgeText: '#000',
+      headline: 'Registration Under Review',
+      message: `Your registration for <strong>${eventName}</strong> has been placed back under review. Our admin team will process your application shortly.`,
+      action: 'Please ensure all submitted documents are valid. You will be notified once a decision is made.',
+    },
+  };
+
+  const cfg = statusConfig[status] || {
+    icon: '📌',
+    color: '#DFFF00',
+    badge: '#DFFF00',
+    badgeText: '#000',
+    headline: `Status Updated: ${status}`,
+    message: `Your registration for <strong>${eventName}</strong> has been updated to <strong>${status}</strong>.`,
+    action: 'Please check your dashboard for more details.',
+  };
+
+  return getBaseTemplate(`
+  <div style="text-align: center; margin-bottom: 20px;">
+    <div style="font-size: 56px; line-height: 1; margin-bottom: 10px;">${cfg.icon}</div>
+    <h2 style="color: #ffffff; font-size: 22px; font-weight: 900; text-transform: uppercase; margin: 0; letter-spacing: -0.5px;">${cfg.headline}</h2>
   </div>
-  
-  <div style="text-align: left; margin: 20px 0; background: #222; padding: 20px; border-radius: 10px; border: 1px solid #333;">
-    <p style="margin: 0; font-size: 14px; color: #ccc;"><strong>Event:</strong> <span style="color: #fff;">${eventName}</span></p>
-    ${reason ? `<div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #333;">
-      <p style="margin: 0; font-size: 12px; color: #DFFF00; font-weight: bold; text-transform: uppercase;">Note from Admin:</p>
-      <p style="margin: 8px 0 0 0; font-size: 14px; color: #eee;">${reason}</p>
-    </div>` : ''}
+
+  <div style="display: inline-block; background-color: ${cfg.badge}; color: ${cfg.badgeText}; padding: 8px 28px; border-radius: 50px; font-weight: 900; text-transform: uppercase; font-size: 14px; letter-spacing: 2px; margin: 0 auto 25px auto;">
+    ${status}
   </div>
-  
-  <p style="color: #a0a0a0; font-size: 13px;">Please check your dashboard for more details.</p>
-`);
+
+  <div style="background: #1a1a1a; border: 1px solid #333; border-left: 4px solid ${cfg.color}; border-radius: 12px; padding: 20px; text-align: left; margin: 20px 0;">
+    <p style="margin: 0 0 8px 0; font-size: 11px; color: ${cfg.color}; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;">Event Details</p>
+    <p style="margin: 0; font-size: 18px; font-weight: 800; color: #ffffff;">${eventName}</p>
+    <p style="margin: 6px 0 0 0; font-size: 12px; color: #888;">Participant: ${userName}</p>
+  </div>
+
+  <div style="background: #111; border: 1px solid #222; border-radius: 12px; padding: 20px; text-align: left; margin: 20px 0;">
+    <p style="margin: 0; font-size: 14px; color: #d1d5db; line-height: 1.7;">${cfg.message}</p>
+  </div>
+
+  <div style="background: ${cfg.color}22; border: 1px solid ${cfg.color}44; border-radius: 10px; padding: 15px; text-align: left; margin: 20px 0;">
+    <p style="margin: 0; font-size: 11px; color: ${cfg.color}; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">What's Next</p>
+    <p style="margin: 0; font-size: 13px; color: #e5e7eb; line-height: 1.6;">${cfg.action}</p>
+  </div>
+
+  <p style="color: #6b7280; font-size: 12px; margin-top: 20px; text-align: center;">Log in to your Arena Blaze dashboard to view full details of your registration.</p>
+`);};
 
 export const getScheduledTemplate = (userName, eventName, date, reportingTime, performanceTime, venue) => getBaseTemplate(`
   <h2 style="color: #ffffff; font-size: 20px; font-weight: 800; text-transform: uppercase; margin-bottom: 10px;">Event Scheduled</h2>

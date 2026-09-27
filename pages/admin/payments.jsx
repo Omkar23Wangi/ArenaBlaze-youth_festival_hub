@@ -87,7 +87,7 @@ export default function AdminPayments() {
                                                     (payment.razorpayPaymentId && payment.razorpayPaymentId.toLowerCase().includes(searchQuery.toLowerCase()))
                                                 )
                                                 .map((payment) => (
-                                                    <tr key={payment._id} className="text-black border-b-4 border-black hover:bg-gray-100 transition-colors">
+                                                    <tr key={payment.id} className="text-black border-b-4 border-black hover:bg-gray-100 transition-colors">
                                                         <td className="p-4 border-r-4 border-black font-mono">{payment.razorpayPaymentId || payment.razorpayOrderId}</td>
                                                         <td className="p-4 border-r-4 border-black">{payment.userName}</td>
                                                         <td className="p-4 border-r-4 border-black">{payment.eventName}</td>

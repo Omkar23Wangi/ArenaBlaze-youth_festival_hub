@@ -24,7 +24,7 @@ export default async function handler(req, res) {
 
     const mailOptions = {
       from: email,
-      to: process.env.NEXT_PUBLIC_NODEMAILER_EMAIL, // Send to admin
+      to: process.env.NEXT_PUBLIC_NODEMAILER_EMAIL, 
       subject: `New Contact Form Message from ${name}`,
       html: getContactTemplate(name, email, message)
     };

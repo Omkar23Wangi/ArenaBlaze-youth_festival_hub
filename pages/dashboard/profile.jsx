@@ -35,9 +35,9 @@ export default function Profile() {
         profileImage: ''
     });
 
-    // Change Password State
+    
     const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
-    const [changeStep, setChangeStep] = useState('send'); // 'send', 'verify'
+    const [changeStep, setChangeStep] = useState('send'); 
     const [changeLoading, setChangeLoading] = useState(false);
     const [changeError, setChangeError] = useState('');
     const [changeFormData, setChangeFormData] = useState({
@@ -310,7 +310,7 @@ export default function Profile() {
                             </div>
 
                             <form onSubmit={handleSubmit} className="space-y-8">
-                                {/* Personal Information */}
+                                {}
                                 <div className="bg-white rounded-3xl p-8 border-4 border-black shadow-[8px_8px_0px_#000]">
                                     <div className="flex justify-between items-center mb-8">
                                         <h3 className="text-2xl font-black uppercase flex items-center gap-3">
@@ -434,7 +434,7 @@ export default function Profile() {
                                     </div>
                                 </div>
 
-                                {/* Address */}
+                                {}
                                 <div className="bg-white rounded-3xl p-8 border-4 border-black shadow-[8px_8px_0px_#000]">
                                     <h3 className="text-2xl font-black uppercase mb-8 flex items-center gap-3">
                                         <span className="text-3xl bg-neon-yellow w-12 h-12 flex items-center justify-center rounded-xl border-2 border-black">
@@ -523,7 +523,7 @@ export default function Profile() {
                 </div>
             </div>
 
-            {/* Change Password Modal */}
+            {}
             {isChangePasswordOpen && (
                 <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setIsChangePasswordOpen(false)}></div>

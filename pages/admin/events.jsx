@@ -4,20 +4,21 @@ import { useToast } from '@/context/ToastContext';
 import Head from 'next/head';
 import AdminHeader from '@/components/AdminHeader';
 import AdminSidebar from '@/components/AdminSidebar';
-import { eventsList } from '@/data/events';
 import { IoCalendarSharp } from 'react-icons/io5';
 import { RiMenuSearchLine } from 'react-icons/ri';
 import { FiTrash2 } from 'react-icons/fi';
+import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 
 export default function AdminEventsSettings() {
     const router = useRouter();
     const { showToast } = useToast();
     const [admin, setAdmin] = useState(null);
     const [settingsData, setSettingsData] = useState([]);
-    const [displayEvents, setDisplayEvents] = useState(eventsList);
+    const [displayEvents, setDisplayEvents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedEvent, setSelectedEvent] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     const [isActive, setIsActive] = useState(false);
     const [eventDate, setEventDate] = useState('');
@@ -27,6 +28,7 @@ export default function AdminEventsSettings() {
     const [allowedParticipationType, setAllowedParticipationType] = useState('');
     const [soloFee, setSoloFee] = useState('');
     const [groupFee, setGroupFee] = useState('');
+    const [availableSeats, setAvailableSeats] = useState('');
     const [prizes, setPrizes] = useState(['']);
     const [saving, setSaving] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -48,7 +50,7 @@ export default function AdminEventsSettings() {
 
     const fetchData = async (token) => {
         try {
-            // Fetch settings
+
             const resSettings = await fetch('/api/admin/events/settings', {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -57,17 +59,11 @@ export default function AdminEventsSettings() {
                 setSettingsData(dataSettings.settings);
             }
 
-            // Fetch dynamic events
+
             const resDyn = await fetch('/api/events/dynamic');
             const dataDyn = await resDyn.json();
             if (dataDyn.success) {
-                const combined = [...eventsList];
-                dataDyn.events.forEach(dyn => {
-                    if (!combined.some(e => e.id === dyn.id)) {
-                        combined.push(dyn);
-                    }
-                });
-                setDisplayEvents(combined);
+                setDisplayEvents(dataDyn.events);
             }
         } catch (error) {
             console.error('Error fetching data:', error);
@@ -78,27 +74,81 @@ export default function AdminEventsSettings() {
 
     const getSettingsForEvent = (eventId) => {
         return settingsData.find(s => s.eventId === eventId) || {
-            isActive: false, eventDate: null, lastDateForRegistration: null, place: '', registrationFee: '', allowedParticipationType: '', soloFee: '', groupFee: '', winningPrizes: []
+            isActive: false, eventDate: null, lastDateForRegistration: null, place: '', registrationFee: '', allowedParticipationType: '', soloFee: '', groupFee: '', winningPrizes: [], availableSeats: null
         };
+    };
+
+    const getTomorrowString = () => {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
+    const getMaxLastDate = (eDate) => {
+        if (!eDate) return undefined;
+        const parts = eDate.split('-');
+        if (parts.length !== 3) return undefined;
+        const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+        d.setDate(d.getDate() - 1);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
+    const handleEventDateChange = (newDate) => {
+        setEventDate(newDate);
+        if (newDate) {
+            const maxAllowed = getMaxLastDate(newDate);
+            if (lastDate && maxAllowed && lastDate > maxAllowed) {
+                setLastDate(maxAllowed);
+            }
+        }
     };
 
     const handleEdit = (event) => {
         const s = getSettingsForEvent(event.id);
         setSelectedEvent(event);
         setIsActive(s.isActive);
-        setEventDate(s.eventDate ? s.eventDate.split('T')[0] : '');
-        setLastDate(s.lastDateForRegistration ? s.lastDateForRegistration.split('T')[0] : '');
+        const eDate = s.eventDate ? s.eventDate.split('T')[0] : '';
+        let lDate = s.lastDateForRegistration ? s.lastDateForRegistration.split('T')[0] : '';
+        if (eDate && lDate) {
+            const maxAllowed = getMaxLastDate(eDate);
+            if (maxAllowed && lDate > maxAllowed) {
+                lDate = maxAllowed;
+            }
+        }
+        setEventDate(eDate);
+        setLastDate(lDate);
         setPlace(s.place || '');
         setFee(s.registrationFee || '');
         setAllowedParticipationType(s.allowedParticipationType || '');
         setSoloFee(s.soloFee || '');
         setGroupFee(s.groupFee || '');
         setPrizes(s.winningPrizes && s.winningPrizes.length > 0 ? s.winningPrizes : ['']);
+        setAvailableSeats(s.availableSeats !== undefined && s.availableSeats !== null ? s.availableSeats : '');
         setModalOpen(true);
     };
 
     const handleSave = async (e) => {
         e.preventDefault();
+
+        if (!eventDate) { showToast('Event Date is required.', 'error'); return; }
+        if (!lastDate) { showToast('Last Date For Registration is required.', 'error'); return; }
+        if (!place.trim()) { showToast('Event Place / Venue is required.', 'error'); return; }
+        if (allowedParticipationType === 'Both' || allowedParticipationType === 'Solo' || !allowedParticipationType) {
+            if (!soloFee.trim()) { showToast('Solo Fee is required.', 'error'); return; }
+        }
+        if (allowedParticipationType === 'Both' || allowedParticipationType === 'Group' || !allowedParticipationType) {
+            if (!groupFee.trim()) { showToast('Group Fee is required.', 'error'); return; }
+        }
+        if (allowedParticipationType === 'Solo' && !soloFee.trim()) { showToast('Solo Fee is required.', 'error'); return; }
+        if (allowedParticipationType === 'Group' && !groupFee.trim()) { showToast('Group Fee is required.', 'error'); return; }
+        if (!prizes[0] || !prizes[0].trim()) { showToast('At least one Winning Prize is required.', 'error'); return; }
+
         setSaving(true);
         const token = localStorage.getItem('adminToken');
 
@@ -119,7 +169,8 @@ export default function AdminEventsSettings() {
                     allowedParticipationType: allowedParticipationType || 'Both',
                     soloFee,
                     groupFee,
-                    winningPrizes: prizes.filter(p => p.trim() !== '')
+                    winningPrizes: prizes.filter(p => p.trim() !== ''),
+                    availableSeats: availableSeats !== '' ? parseInt(availableSeats) : null
                 })
             });
 
@@ -127,9 +178,10 @@ export default function AdminEventsSettings() {
             if (res.ok) {
                 showToast('Event settings updated successfully', 'success');
                 setModalOpen(false);
-                fetchData(token); // Refresh
+                fetchData(token);
             } else {
-                showToast(data.message || 'Error updating settings', 'error');
+                const errMsg = data.detail ? `${data.message}: ${data.detail}` : (data.message || 'Error updating settings');
+                showToast(errMsg, 'error');
             }
         } catch (error) {
 
@@ -147,6 +199,7 @@ export default function AdminEventsSettings() {
     const confirmDelete = async () => {
         if (!eventToDelete) return;
 
+        setDeleting(true);
         const token = localStorage.getItem('adminToken');
         try {
             const res = await fetch(`/api/admin/events/delete?id=${eventToDelete}`, {
@@ -164,6 +217,7 @@ export default function AdminEventsSettings() {
         } catch (error) {
             showToast('Failed to delete event', 'error');
         } finally {
+            setDeleting(false);
             setDeleteModalOpen(false);
             setEventToDelete(null);
         }
@@ -259,7 +313,8 @@ export default function AdminEventsSettings() {
                                                         </td>
                                                         <td className="p-4 border-r-4 border-black">
                                                             Fee: {s.allowedParticipationType === 'Both' || (s.soloFee || s.groupFee) ? `Solo: ${s.soloFee || 'Free'}, Group: ${s.groupFee || 'Free'}` : (s.allowedParticipationType === 'Solo' ? `Solo: ${s.soloFee || 'Free'}` : (s.allowedParticipationType === 'Group' ? `Group: ${s.groupFee || 'Free'}` : (s.registrationFee || 'Free')))}<br />
-                                                            Prizes: {s.winningPrizes && s.winningPrizes.length > 0 ? s.winningPrizes.join(', ') : 'TBA'}
+                                                            Prizes: {s.winningPrizes && s.winningPrizes.length > 0 ? s.winningPrizes.join(', ') : 'TBA'}<br />
+                                                            Seats: {s.availableSeats !== null && s.availableSeats !== undefined ? s.availableSeats : 'Unlimited'}
                                                         </td>
                                                         <td className="p-4 flex gap-2">
                                                             <button
@@ -283,7 +338,7 @@ export default function AdminEventsSettings() {
                             </div>
                         </div>
 
-                        {/* Edit Modal */}
+                        { }
                         {modalOpen && (
                             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70 p-4">
                                 <div className="bg-white border-4 border-black rounded-4xl shadow-[12px_12px_0px_#DFFF00] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -309,8 +364,10 @@ export default function AdminEventsSettings() {
                                                 <div className="relative group cursor-pointer" onClick={(e) => e.currentTarget.querySelector('input').showPicker()}>
                                                     <input
                                                         type="date"
+                                                        required
+                                                        min={getTomorrowString()}
                                                         value={eventDate}
-                                                        onChange={(e) => setEventDate(e.target.value)}
+                                                        onChange={(e) => handleEventDateChange(e.target.value)}
                                                         className="date-picker-input w-full p-4 border-4 border-black bg-white text-black rounded-xl font-bold uppercase font-sans focus:outline-none focus:ring-4 focus:ring-neon-yellow/30 transition-all cursor-pointer"
                                                     />
                                                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-2xl text-black pointer-events-none group-hover:scale-110 transition-transform">
@@ -319,26 +376,49 @@ export default function AdminEventsSettings() {
                                                 </div>
                                             </div>
                                             <div>
-                                                <label className="block font-black uppercase text-black mb-2 ml-1 text-sm">Last Date</label>
-                                                <div className="relative group cursor-pointer" onClick={(e) => e.currentTarget.querySelector('input').showPicker()}>
+                                                <label className={`block font-black uppercase mb-2 ml-1 text-sm ${!eventDate ? 'text-gray-400' : 'text-black'}`}>
+                                                    Last Date For Registration
+                                                    {!eventDate && <span className="ml-2 text-[10px] font-bold normal-case tracking-normal opacity-70">(Set Event Date first)</span>}
+                                                </label>
+                                                <div
+                                                    className={`relative group ${!eventDate ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                                                    onClick={(e) => { if (eventDate) e.currentTarget.querySelector('input').showPicker(); }}
+                                                >
                                                     <input
                                                         type="date"
+                                                        required
+                                                        disabled={!eventDate}
+                                                        min={getTomorrowString()}
+                                                        max={getMaxLastDate(eventDate)}
                                                         value={lastDate}
                                                         onChange={(e) => setLastDate(e.target.value)}
-                                                        className="date-picker-input w-full p-4 border-4 border-black bg-white text-black rounded-xl font-bold uppercase font-sans focus:outline-none focus:ring-4 focus:ring-neon-yellow/30 transition-all cursor-pointer"
+                                                        className={`date-picker-input w-full p-4 border-4 rounded-xl font-bold uppercase font-sans focus:outline-none transition-all ${!eventDate ? 'border-gray-300 bg-gray-100 text-gray-400 cursor-not-allowed' : 'border-black bg-white text-black cursor-pointer focus:ring-4 focus:ring-neon-yellow/30'}`}
                                                     />
-                                                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-2xl text-black pointer-events-none group-hover:scale-110 transition-transform">
+                                                    <span className={`absolute right-4 top-1/2 -translate-y-1/2 text-2xl pointer-events-none transition-transform ${!eventDate ? 'text-gray-300' : 'text-black group-hover:scale-110'}`}>
                                                         <IoCalendarSharp />
                                                     </span>
                                                 </div>
                                             </div>
                                             <div>
-                                                <label className="block font-black text-black uppercase mb-2">Event Place / Venue</label>
+                                                <label className="block font-black text-black uppercase mb-2">Event Place / Venue <span className="text-red-500">*</span></label>
                                                 <input
                                                     type="text"
+                                                    required
                                                     value={place}
                                                     onChange={(e) => setPlace(e.target.value)}
                                                     placeholder="e.g. Main Hall"
+                                                    className="w-full p-3 border-4 border-black rounded-xl font-bold text-black uppercase"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block font-black text-black uppercase ">Available Seats</label>
+                                                <p className='text-black text-sm mb-2'>Leave empty for Unlimited seats</p>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    value={availableSeats}
+                                                    onChange={(e) => setAvailableSeats(e.target.value)}
+                                                    placeholder="e.g. 50 "
                                                     className="w-full p-3 border-4 border-black rounded-xl font-bold text-black uppercase"
                                                 />
                                             </div>
@@ -357,9 +437,10 @@ export default function AdminEventsSettings() {
                                                 </div>
                                                 {(allowedParticipationType === 'Both' || allowedParticipationType === 'Solo' || !allowedParticipationType) && (
                                                     <div className="flex flex-col">
-                                                        <label className="font-black uppercase mb-1 text-[10px] tracking-tight text-black">Solo Fee</label>
+                                                        <label className="font-black uppercase mb-1 text-[10px] tracking-tight text-black">Solo Fee <span className="text-red-500">*</span></label>
                                                         <input
                                                             type="text"
+                                                            required
                                                             value={soloFee}
                                                             onChange={(e) => setSoloFee(e.target.value)}
                                                             placeholder="e.g. ₹100 or Free"
@@ -369,9 +450,10 @@ export default function AdminEventsSettings() {
                                                 )}
                                                 {(allowedParticipationType === 'Both' || allowedParticipationType === 'Group' || !allowedParticipationType) && (
                                                     <div className="flex flex-col">
-                                                        <label className="font-black uppercase mb-1 text-[10px] tracking-tight text-black">Group Fee</label>
+                                                        <label className="font-black uppercase mb-1 text-[10px] tracking-tight text-black">Group Fee <span className="text-red-500">*</span></label>
                                                         <input
                                                             type="text"
+                                                            required
                                                             value={groupFee}
                                                             onChange={(e) => setGroupFee(e.target.value)}
                                                             placeholder="e.g. ₹500 or Free"
@@ -387,6 +469,7 @@ export default function AdminEventsSettings() {
                                                     <div key={idx} className="flex gap-2 mb-2 text-black">
                                                         <input
                                                             type="text"
+                                                            required={idx === 0}
                                                             value={pz}
                                                             onChange={(e) => {
                                                                 const newPrizes = [...prizes];
@@ -420,17 +503,25 @@ export default function AdminEventsSettings() {
                                         <div className="flex gap-4 pt-4 border-t-4 border-black text-black">
                                             <button
                                                 type="button"
+                                                disabled={saving}
                                                 onClick={() => setModalOpen(false)}
-                                                className="flex-1 bg-white border-4 border-black font-black text-black uppercase py-4 rounded-xl shadow-[4px_4px_0px_#000] hover:bg-gray-100"
+                                                className="flex-1 bg-white border-4 border-black font-black text-black uppercase py-4 rounded-xl shadow-[4px_4px_0px_#000] hover:bg-gray-100 disabled:opacity-50"
                                             >
                                                 Cancel
                                             </button>
                                             <button
                                                 type="submit"
                                                 disabled={saving}
-                                                className="flex-2 bg-neon-yellow border-4 border-black font-black uppercase py-4 rounded-xl shadow-[4px_4px_0px_#000] hover:bg-black hover:text-neon-yellow transition-colors"
+                                                className="flex-2 bg-neon-yellow border-4 border-black font-black uppercase py-4 rounded-xl shadow-[4px_4px_0px_#000] hover:bg-black hover:text-neon-yellow transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
-                                                {saving ? 'Saving...' : 'Save Settings'}
+                                                {saving ? (
+                                                    <>
+                                                        <AiOutlineLoading3Quarters className="animate-spin text-lg" />
+                                                        Saving...
+                                                    </>
+                                                ) : (
+                                                    'Save Settings'
+                                                )}
                                             </button>
                                         </div>
                                     </form>
@@ -438,7 +529,7 @@ export default function AdminEventsSettings() {
                             </div>
                         )}
 
-                        {/* Custom Delete Confirmation Modal */}
+                        {/* Delete Event Modal */}
                         {deleteModalOpen && (
                             <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-all duration-300">
                                 <div className="bg-white border-4 border-black rounded-[2.5rem] shadow-[15px_15px_0px_#ff4444] w-full max-w-md overflow-hidden transform animate-in fade-in zoom-in duration-200">
@@ -460,16 +551,26 @@ export default function AdminEventsSettings() {
                                         <div className="flex flex-col gap-3">
                                             <button
                                                 onClick={confirmDelete}
-                                                className="w-full bg-red-500 text-black cursor-pointer border-4 border-black font-black uppercase py-4 rounded-2xl shadow-[6px_6px_0px_#000] hover:-translate-y-1 hover:shadow-[10px_10px_0px_#000] flex items-center justify-center gap-3 transition-all"
+                                                disabled={deleting}
+                                                className="w-full bg-red-500 text-black cursor-pointer border-4 border-black font-black uppercase py-4 rounded-2xl shadow-[6px_6px_0px_#000] hover:-translate-y-1 hover:shadow-[10px_10px_0px_#000] flex items-center justify-center gap-3 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
-                                                <FiTrash2 /> YES, DELETE FOREVER
+                                                {deleting ? (
+                                                    <>
+                                                        <AiOutlineLoading3Quarters className="animate-spin text-lg" /> DELETING...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <FiTrash2 /> YES, DELETE FOREVER
+                                                    </>
+                                                )}
                                             </button>
                                             <button
+                                                disabled={deleting}
                                                 onClick={() => {
                                                     setDeleteModalOpen(false);
                                                     setEventToDelete(null);
                                                 }}
-                                                className="w-full cursor-pointer bg-white text-black border-4 border-black font-black uppercase py-4 rounded-2xl shadow-[6px_6px_0px_#000] hover:-translate-y-1 hover:shadow-[10px_10px_0px_#000] transition-all"
+                                                className="w-full cursor-pointer bg-white text-black border-4 border-black font-black uppercase py-4 rounded-2xl shadow-[6px_6px_0px_#000] hover:-translate-y-1 hover:shadow-[10px_10px_0px_#000] transition-all disabled:opacity-50"
                                             >
                                                 NEVERMIND, CANCEL
                                             </button>

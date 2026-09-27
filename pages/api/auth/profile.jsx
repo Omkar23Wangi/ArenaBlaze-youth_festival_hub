@@ -1,10 +1,11 @@
-import connectDB from '@/lib/mongodb';
-import User from '@/models/User';
+import { db } from '@/configs/db';
+import { users } from '@/configs/schema';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import nodemailer from 'nodemailer';
 import { getPasswordResetTemplate } from '@/utils/emailTemplates';
 import { validatePassword } from '@/utils/validation';
+import { eq, and, gt } from 'drizzle-orm';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
@@ -27,12 +28,26 @@ export default async function handler(req, res) {
         return res.status(403).json({ message: 'Access denied' });
     }
 
-    await connectDB();
-
     switch (method) {
         case 'GET':
             try {
-                const user = await User.findById(decoded.userId).select('-password');
+                const [user] = await db.select({
+                    id: users.id,
+                    name: users.name,
+                    email: users.email,
+                    phoneNumber: users.phoneNumber,
+                    address: users.address,
+                    city: users.city,
+                    state: users.state,
+                    pincode: users.pincode,
+                    dob: users.dob,
+                    gender: users.gender,
+                    profileImage: users.profileImage,
+                    isBlocked: users.isBlocked,
+                    blockedUntil: users.blockedUntil,
+                    createdAt: users.createdAt
+                }).from(users).where(eq(users.id, Number(decoded.userId))).limit(1);
+
                 if (!user) {
                     return res.status(404).json({ message: 'User not found' });
                 }
@@ -59,11 +74,10 @@ export default async function handler(req, res) {
                     newPassword
                 } = req.body;
 
-                // Sanitize inputs
                 otp = otp?.trim();
 
                 if (action === 'sendOtp') {
-                    const user = await User.findById(decoded.userId);
+                    const [user] = await db.select().from(users).where(eq(users.id, Number(decoded.userId))).limit(1);
                     if (!user) {
                         return res.status(404).json({ message: 'User not found' });
                     }
@@ -71,9 +85,10 @@ export default async function handler(req, res) {
                     const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
                     const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
 
-                    user.resetPasswordOtp = generatedOtp;
-                    user.resetPasswordOtpExpires = otpExpires;
-                    await user.save();
+                    await db.update(users).set({
+                        resetPasswordOtp: generatedOtp,
+                        resetPasswordOtpExpires: otpExpires
+                    }).where(eq(users.id, Number(decoded.userId)));
 
                     const transporter = nodemailer.createTransport({
                         service: 'gmail',
@@ -100,19 +115,15 @@ export default async function handler(req, res) {
 
                     console.log(`Verifying Profile OTP for USER ID ${decoded.userId}: ${otp}`);
 
-                    const user = await User.findOne({
-                        _id: decoded.userId,
-                        resetPasswordOtp: otp,
-                        resetPasswordOtpExpires: { $gt: new Date() }
-                    });
+                    const [user] = await db.select().from(users).where(
+                        and(
+                            eq(users.id, Number(decoded.userId)),
+                            eq(users.resetPasswordOtp, otp),
+                            gt(users.resetPasswordOtpExpires, new Date())
+                        )
+                    ).limit(1);
 
                     if (!user) {
-                        const existingUser = await User.findById(decoded.userId);
-                        if (existingUser) {
-                            console.log(`User found. DB OTP: ${existingUser.resetPasswordOtp}, Expires: ${existingUser.resetPasswordOtpExpires}, Current Time: ${new Date()}`);
-                            console.log(`OTP Match: ${existingUser.resetPasswordOtp === otp}`);
-                            console.log(`Expired: ${existingUser.resetPasswordOtpExpires < new Date()}`);
-                        }
                         return res.status(400).json({ message: 'Invalid or expired OTP' });
                     }
 
@@ -124,11 +135,13 @@ export default async function handler(req, res) {
                         return res.status(400).json({ message: 'OTP and new password are required' });
                     }
 
-                    const user = await User.findOne({
-                        _id: decoded.userId,
-                        resetPasswordOtp: otp,
-                        resetPasswordOtpExpires: { $gt: Date.now() }
-                    });
+                    const [user] = await db.select().from(users).where(
+                        and(
+                            eq(users.id, Number(decoded.userId)),
+                            eq(users.resetPasswordOtp, otp),
+                            gt(users.resetPasswordOtpExpires, new Date())
+                        )
+                    ).limit(1);
 
                     if (!user) {
                         return res.status(400).json({ message: 'Invalid or expired OTP' });
@@ -140,10 +153,11 @@ export default async function handler(req, res) {
                     }
 
                     const hashedPassword = await bcrypt.hash(newPassword, 10);
-                    user.password = hashedPassword;
-                    user.resetPasswordOtp = null;
-                    user.resetPasswordOtpExpires = null;
-                    await user.save();
+                    await db.update(users).set({
+                        password: hashedPassword,
+                        resetPasswordOtp: null,
+                        resetPasswordOtpExpires: null
+                    }).where(eq(users.id, Number(decoded.userId)));
 
                     return res.status(200).json({ success: true, message: 'Password updated successfully' });
                 }
@@ -155,21 +169,22 @@ export default async function handler(req, res) {
                     city,
                     state,
                     pincode,
-                    dob,
+                    dob: dob ? new Date(dob) : undefined,
                     gender,
                     profileImage
                 };
                 Object.keys(updateData).forEach(key => updateData[key] === undefined && delete updateData[key]);
 
-                const updatedUser = await User.findByIdAndUpdate(
-                    decoded.userId,
-                    { $set: updateData },
-                    { new: true, runValidators: true }
-                ).select('-password');
+                const [updatedUser] = await db.update(users)
+                    .set(updateData)
+                    .where(eq(users.id, Number(decoded.userId)))
+                    .returning();
 
                 if (!updatedUser) {
                     return res.status(404).json({ message: 'User not found' });
                 }
+
+                delete updatedUser.password;
 
                 res.status(200).json({ success: true, user: updatedUser });
             } catch (error) {

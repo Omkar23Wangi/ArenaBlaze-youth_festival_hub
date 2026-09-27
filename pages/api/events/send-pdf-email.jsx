@@ -1,11 +1,10 @@
-
-import connectDB from '@/lib/mongodb';
-import EventRegistration from '@/models/EventRegistration';
+import { db } from '@/configs/db';
+import { eventRegistrations, users } from '@/configs/schema';
 import jwt from 'jsonwebtoken';
 import nodemailer from 'nodemailer';
 import { generateEventPDFBuffer } from '@/utils/pdfGenerator';
-import User from '@/models/User';
 import { getRegistrationTemplate } from '@/utils/emailTemplates';
+import { eq } from 'drizzle-orm';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
@@ -15,8 +14,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    await connectDB();
-
     const token = req.headers.authorization?.split(' ')[1];
     if (!token) {
       return res.status(401).json({ message: 'Unauthorized - No token provided' });
@@ -39,13 +36,12 @@ export default async function handler(req, res) {
       return res.status(400).json({ message: 'Registration ID is required' });
     }
 
-
-    const registration = await EventRegistration.findById(registrationId);
+    const [registration] = await db.select().from(eventRegistrations).where(eq(eventRegistrations.id, Number(registrationId))).limit(1);
     if (!registration) {
       return res.status(404).json({ message: 'Registration not found' });
     }
 
-    const user = await User.findById(registration.userId);
+    const [user] = await db.select().from(users).where(eq(users.id, Number(registration.userId))).limit(1);
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
@@ -58,7 +54,6 @@ export default async function handler(req, res) {
     }
 
     try {
-
       const transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: {
@@ -73,7 +68,7 @@ export default async function handler(req, res) {
         from: process.env.NEXT_PUBLIC_NODEMAILER_EMAIL,
         to: user.email,
         subject: `[Receipt] Registration for ${registration.eventName} - Arena Blaze`,
-        html: getRegistrationTemplate(user.name, registration.eventName, registration.status, registration._id, registration.participationType),
+        html: getRegistrationTemplate(user.name, registration.eventName, registration.status, registration.id, registration.participationType),
         attachments: [{
           filename: `ArenaBlaze_${registration.eventName.replace(/\s+/g, '_')}_Receipt.pdf`,
           content: pdfBuffer
@@ -85,14 +80,12 @@ export default async function handler(req, res) {
         message: 'PDF receipt sent to your email'
       });
     } catch (error) {
-
       return res.status(500).json({
         message: 'Failed to send email with PDF',
         error: error.message
       });
     }
   } catch (error) {
-
     res.status(500).json({
       message: 'Server error',
       error: error.message

@@ -6,6 +6,7 @@ import AdminHeader from '@/components/AdminHeader';
 import AdminSidebar from '@/components/AdminSidebar';
 import { FiX, FiUpload, FiPlus, FiTrash2 } from 'react-icons/fi';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
+import { IoSparkles } from 'react-icons/io5';
 
 export default function NewEvent() {
   const router = useRouter();
@@ -13,6 +14,7 @@ export default function NewEvent() {
   const fileInputRef = useRef(null);
 
   const [loading, setLoading] = useState(false);
+  const [generatingAI, setGeneratingAI] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [imageFile, setImageFile] = useState(null);
@@ -23,6 +25,7 @@ export default function NewEvent() {
     participationType: 'Both',
     maxParticipants: 1,
     minParticipants: 1,
+    availableSeats: '',
     description: '',
     history: '',
     rules: [''],
@@ -30,10 +33,53 @@ export default function NewEvent() {
     requiredFields: ['name', 'age', 'phoneNumber', 'rollNumber', 'department']
   });
 
+  const handleGenerateAI = async () => {
+    setGeneratingAI(true);
+    try {
+      const token = localStorage.getItem('adminToken');
+      const response = await fetch('/api/admin/events/generate-ai', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.event) {
+          const ev = data.event;
+          setFormData({
+            name: ev.name || '',
+            category: ev.category || 'Cultural',
+            participationType: ev.participationType || 'Both',
+            minParticipants: ev.minParticipants || 1,
+            maxParticipants: ev.maxParticipants || 1,
+            availableSeats: ev.availableSeats !== undefined ? ev.availableSeats : '',
+            description: ev.description || '',
+            history: ev.history || '',
+            rules: Array.isArray(ev.rules) && ev.rules.length > 0 ? ev.rules : [''],
+            image: '',
+            requiredFields: ['name', 'age', 'phoneNumber', 'rollNumber', 'department']
+          });
+          showToast(`✨ AI generated: "${ev.name}"!`, 'success');
+        }
+      } else {
+        const err = await response.json();
+        showToast(err.message || 'AI generation failed', 'error');
+      }
+    } catch (err) {
+      console.error('AI event generation error:', err);
+      showToast('Failed to generate AI event', 'error');
+    } finally {
+      setGeneratingAI(false);
+    }
+  };
+
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     if (!token) {
-      router.push('/auth/admin-login');
+      router.push('/auth/login');
     }
   }, [router]);
 
@@ -72,7 +118,14 @@ export default function NewEvent() {
       const result = await response.json();
       return result.secure_url;
     } catch (err) {
-      throw err;
+      console.warn('Cloudinary upload error:', err);
+      // Fallback to base64 data URL
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result || '');
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
     }
   };
 
@@ -98,13 +151,13 @@ export default function NewEvent() {
         body: JSON.stringify({
           ...formData,
           image: imageUrl,
-          rules: formData.rules.filter(r => r.trim() !== '')
+          rules: formData.rules.filter(r => typeof r === 'string' && r.trim() !== '')
         })
       });
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok || response.status === 201) {
         showToast('Event created successfully!', 'success');
         router.push('/admin/events');
       } else {
@@ -130,7 +183,7 @@ export default function NewEvent() {
           <AdminSidebar />
           <main className="flex-1 p-6 md:p-10 bg-dark h-screen overflow-y-auto w-full">
             <div className="max-w-4xl mx-auto">
-              <div className="mb-10 flex items-center justify-between">
+              <div className="mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h1 className="text-5xl font-black uppercase tracking-tighter text-white leading-none mb-2">
                     Add New <span className="text-neon-yellow">Event</span>
@@ -139,18 +192,59 @@ export default function NewEvent() {
                     Configure a new event for the festival
                   </p>
                 </div>
-                <button
-                  onClick={() => router.back()}
-                  className="bg-white text-black font-black uppercase px-6 py-2 border-4 border-black rounded-xl shadow-[4px_4px_0px_#000] hover:-translate-y-1 transition-all"
-                >
-                  Cancel
-                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleGenerateAI}
+                    disabled={generatingAI || loading}
+                    className="bg-neon-yellow text-black font-black uppercase px-6 py-2.5 border-4 border-black rounded-xl shadow-[4px_4px_0px_#000] hover:-translate-y-1 active:translate-y-0 transition-all flex items-center gap-2 text-xs sm:text-sm disabled:opacity-50"
+                  >
+                    {generatingAI ? (
+                      <>
+                        <AiOutlineLoading3Quarters className="animate-spin text-base" />
+                        Generating Event...
+                      </>
+                    ) : (
+                      <>
+                        <IoSparkles className="text-base text-black" />
+                        AI Auto-Fill Event
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.back()}
+                    className="bg-white text-black font-black uppercase px-6 py-2.5 border-4 border-black rounded-xl shadow-[4px_4px_0px_#000] hover:-translate-y-1 transition-all text-xs sm:text-sm"
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-8">
-                {/* Basic Information */}
+                {/* Basic Info */}
                 <div className="bg-white rounded-3xl p-8 border-4 border-black shadow-[8px_8px_0px_#000] text-black">
-                  <h3 className="text-2xl font-black uppercase mb-8 border-b-4 border-black pb-4">Basic Information</h3>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b-4 border-black pb-4 mb-8 gap-4">
+                    <h3 className="text-2xl font-black uppercase">Basic Information</h3>
+                    <button
+                      type="button"
+                      onClick={handleGenerateAI}
+                      disabled={generatingAI || loading}
+                      className="bg-black text-neon-yellow px-4 py-2 rounded-xl border-2 border-black font-black uppercase text-xs flex items-center gap-2 hover:bg-neon-yellow hover:text-black transition-colors self-start sm:self-auto disabled:opacity-50"
+                    >
+                      {generatingAI ? (
+                        <>
+                          <AiOutlineLoading3Quarters className="animate-spin" />
+                          AI Thinking...
+                        </>
+                      ) : (
+                        <>
+                          <IoSparkles />
+                          Generate AI Event Idea
+                        </>
+                      )}
+                    </button>
+                  </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="md:col-span-2">
                       <label className="block text-[10px] font-black uppercase mb-2 ml-1">Event Name</label>
@@ -220,10 +314,23 @@ export default function NewEvent() {
                         className="w-full px-5 py-4 bg-gray-50 border-4 border-black rounded-2xl font-black focus:outline-none focus:bg-neon-yellow transition-all shadow-[4px_4px_0px_#000]"
                       />
                     </div>
+
+                    <div>
+                      <label className="block text-[10px] font-black uppercase mb-2 ml-1">Available Seats (Optional)</label>
+                      <input
+                        type="number"
+                        name="availableSeats"
+                        min="0"
+                        placeholder="Unlimited if blank"
+                        value={formData.availableSeats}
+                        onChange={handleChange}
+                        className="w-full px-5 py-4 bg-gray-50 border-4 border-black rounded-2xl font-black focus:outline-none focus:bg-neon-yellow transition-all shadow-[4px_4px_0px_#000]"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* Details & Media */}
+                {}
                 <div className="bg-white rounded-3xl p-8 border-4 border-black shadow-[8px_8px_0px_#000] text-black">
                   <h3 className="text-2xl font-black uppercase mb-8 border-b-4 border-black pb-4">Details & Media</h3>
                   <div className="space-y-8">
@@ -297,7 +404,7 @@ export default function NewEvent() {
                   </div>
                 </div>
 
-                {/* Rules */}
+                {}
                 <div className="bg-white rounded-3xl p-8 border-4 border-black shadow-[8px_8px_0px_#000] text-black">
                   <div className="flex justify-between items-center mb-8 border-b-4 border-black pb-4">
                     <h3 className="text-2xl font-black uppercase">Rules & Regulations</h3>
@@ -342,7 +449,7 @@ export default function NewEvent() {
                     {loading || uploadingImage ? (
                       <>
                         <AiOutlineLoading3Quarters className="animate-spin" />
-                        {uploadingImage && 'CREATING EVENT...'}
+                        {uploadingImage ? 'UPLOADING IMAGE...' : 'CREATING EVENT...'}
                       </>
                     ) : (
                       'CONFIRM'

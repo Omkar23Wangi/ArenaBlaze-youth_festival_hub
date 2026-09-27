@@ -1,7 +1,7 @@
-
-import connectDB from '@/lib/mongodb';
-import User from '@/models/User';
+import { db } from '@/configs/db';
+import { users } from '@/configs/schema';
 import jwt from 'jsonwebtoken';
+import { eq } from 'drizzle-orm';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
@@ -10,7 +10,7 @@ export default async function handler(req, res) {
         return res.status(405).json({ message: 'Method not allowed' });
     }
 
-    try {
+    try {
         const authHeader = req.headers.authorization;
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
             return res.status(401).json({ message: 'Authorization required' });
@@ -33,20 +33,21 @@ export default async function handler(req, res) {
             return res.status(400).json({ message: 'Missing userId or action' });
         }
 
-        await connectDB();
-
-        const user = await User.findById(userId);
+        const [user] = await db.select().from(users).where(eq(users.id, Number(userId))).limit(1);
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
         }
 
+        let isBlockedVal = false;
+        let blockedUntilVal = null;
+
         if (action === 'unblock') {
-            user.isBlocked = false;
-            user.blockedUntil = null;
+            isBlockedVal = false;
+            blockedUntilVal = null;
         } else if (action === 'block') {
-            user.isBlocked = true;
+            isBlockedVal = true;
             if (duration === 'perm') {
-                user.blockedUntil = null; // Permanent
+                blockedUntilVal = null;
             } else {
                 const days = parseInt(duration);
                 if (isNaN(days)) {
@@ -54,26 +55,28 @@ export default async function handler(req, res) {
                 }
                 const blockUntil = new Date();
                 blockUntil.setDate(blockUntil.getDate() + days);
-                user.blockedUntil = blockUntil;
+                blockedUntilVal = blockUntil;
             }
         } else {
             return res.status(400).json({ message: 'Invalid action' });
         }
 
-        await user.save();
+        const [updatedUser] = await db.update(users)
+            .set({ isBlocked: isBlockedVal, blockedUntil: blockedUntilVal })
+            .where(eq(users.id, user.id))
+            .returning();
 
         res.status(200).json({
             success: true,
             message: `User successfully ${action === 'block' ? 'blocked' : 'unblocked'}.`,
             user: {
-                id: user._id,
-                isBlocked: user.isBlocked,
-                blockedUntil: user.blockedUntil
+                id: updatedUser.id,
+                isBlocked: updatedUser.isBlocked,
+                blockedUntil: updatedUser.blockedUntil
             }
         });
 
     } catch (error) {
-
         res.status(500).json({ message: 'Internal server error' });
     }
 }

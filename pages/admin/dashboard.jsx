@@ -6,6 +6,9 @@ import Link from 'next/link';
 import AdminHeader from '@/components/AdminHeader';
 import AdminSidebar from '@/components/AdminSidebar';
 import { BsFillRocketTakeoffFill } from "react-icons/bs";
+import dynamic from 'next/dynamic';
+
+const AIAnalysisPanel = dynamic(() => import('@/components/AIAnalysisPanel'), { ssr: false });
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -58,7 +61,7 @@ export default function AdminDashboard() {
           pendingApprovals: registrations.filter(r => r.status === 'Pending').length,
           scheduledEvents: registrations.filter(r => r.status === 'Scheduled').length,
           totalRevenue: revenue,
-          recentEnrollments: enrollments.slice(0, 5) // Last 5
+          recentEnrollments: enrollments.slice(0, 5) 
         });
       }
     } catch (err) {
@@ -78,7 +81,7 @@ export default function AdminDashboard() {
       <div className="flex flex-1">
         <AdminSidebar />
         <main className="flex-1 p-4 sm:p-6 md:p-10 w-full overflow-y-auto overflow-x-hidden bg-dark">
-          {/* Welcome Banner */}
+          {}
           <div className="bg-black text-white rounded-3xl sm:rounded-4xl p-6 sm:p-10 border-4 border-neon-yellow shadow-[6px_6px_0px_#000] sm:shadow-[12px_12px_0px_#000] mb-8 sm:mb-12 relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 sm:p-8 opacity-10 group-hover:opacity-20 transition-opacity">
               <span className="text-7xl sm:text-9xl text-white"><BsFillRocketTakeoffFill /></span>
@@ -89,7 +92,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* Quick Stats Grid */}
+          {}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 mb-8 sm:mb-12">
             {loading ? (
               Array(4).fill(0).map((_, i) => <StatCardSkeleton key={i} />)
@@ -122,6 +125,9 @@ export default function AdminDashboard() {
               </>
             )}
           </div>
+
+          {/* AI Analysis Panel */}
+          {!loading && <AIAnalysisPanel />}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 bg-white/5 border-4 border-white/10 rounded-4xl p-8 shadow-[10px_10px_0px_rgba(255,255,255,0.05)]">

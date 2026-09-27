@@ -31,13 +31,13 @@ export default function AdminSidebar() {
 
   return (
     <>
-      {/* Sidebar */}
+      {}
       <aside
         className={`${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
           } fixed top-0 left-0 z-[60] lg:w-[20vw] w-[80vw] h-screen bg-black text-white border-r-4 border-neon-yellow transition-transform duration-300 ease-in-out flex flex-col shadow-2xl overflow-hidden`}
       >
         <div className="flex flex-col h-full overflow-hidden">
-          {/* Menu Items */}
+          {}
           <nav className="flex-1 px-6 space-y-3 overflow-y-auto mt-20">
             {menuItems.map((item) => (
               <Link
@@ -55,7 +55,7 @@ export default function AdminSidebar() {
             ))}
           </nav>
 
-          {/* Logout Button */}
+          {}
           <div className="p-6 mt-auto border-t-2 border-gray-900 bg-black">
             <button
               onClick={handleLogout}
@@ -68,7 +68,7 @@ export default function AdminSidebar() {
         </div>
       </aside>
 
-      {/* Overlay - Premium blur effect, mobile only */}
+      {}
       {isSidebarOpen && (
         <div
           onClick={closeSidebar}

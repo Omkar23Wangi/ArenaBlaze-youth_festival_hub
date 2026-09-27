@@ -18,9 +18,9 @@ export default function Login() {
   });
   const [showPassword, setShowPassword] = useState(false);
 
-  // Forgot Password State
+  
   const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
-  const [resetStep, setResetStep] = useState('email'); // 'email', 'otp'
+  const [resetStep, setResetStep] = useState('email'); 
   const [resetLoading, setResetLoading] = useState(false);
   const [resetError, setResetError] = useState('');
   const [resetFormData, setResetFormData] = useState({
@@ -290,7 +290,7 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Forgot Password Modal */}
+      {}
       {isForgotPasswordOpen && (
         <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setIsForgotPasswordOpen(false)}></div>

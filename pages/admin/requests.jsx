@@ -7,6 +7,7 @@ import AdminHeader from '@/components/AdminHeader';
 import AdminSidebar from '@/components/AdminSidebar';
 import { IoCheckmarkCircle, IoAlertCircle, IoTrendingUp, IoCalendarSharp, IoSearch, IoClose } from "react-icons/io5";
 import { RiMenuSearchLine } from 'react-icons/ri';
+import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 
 export default function EventRequestsAdmin() {
     const router = useRouter();
@@ -59,7 +60,8 @@ export default function EventRequestsAdmin() {
                 };
             }
             groups[key].count += 1;
-            groups[key].dates.push(req.eventDate);
+            groups[key].dates.push(req.eventDate);
+
             if (new Date(req.eventDate) > new Date(groups[key].latestDate)) {
                 groups[key].latestDate = req.eventDate;
             }
@@ -98,7 +100,7 @@ export default function EventRequestsAdmin() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex flex-col bg-[#0a0a0a]">
+            <div className="min-h-screen flex flex-col bg-dark">
                 <AdminHeader />
                 <div className="flex flex-1">
                     <AdminSidebar />
@@ -115,11 +117,11 @@ export default function EventRequestsAdmin() {
             <Head>
                 <title>Event Requests - Admin</title>
             </Head>
-            <div className="min-h-screen flex flex-col bg-[#0a0a0a] text-white font-sans">
+            <div className="min-h-screen flex flex-col bg-dark text-white font-sans">
                 <AdminHeader />
                 <div className="flex flex-1">
                     <AdminSidebar />
-                    <main className="flex-1 p-6 md:p-10 bg-[#0a0a0a] h-screen overflow-y-auto w-full">
+                    <main className="flex-1 p-6 md:p-10 bg-dark h-screen overflow-y-auto w-full">
                         <div className="mb-8">
                             <h1 className="text-4xl font-black uppercase tracking-tighter text-white">Voting & Requests</h1>
                             <p className="text-gray-400 font-bold uppercase mt-2 border-l-4 border-neon-yellow pl-4">
@@ -128,7 +130,7 @@ export default function EventRequestsAdmin() {
                         </div>
 
                         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-                            {/* Stats Summary */}
+                            {}
                             <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-6 mb-4">
                                 <div className="bg-black text-white p-6 rounded-3xl border-4 border-black shadow-[6px_6px_0px_#DFFF00]">
                                     <div className="text-4xl font-black text-neon-yellow">{requests.length}</div>
@@ -146,7 +148,7 @@ export default function EventRequestsAdmin() {
                                 </div>
                             </div>
 
-                            {/* Search Bar */}
+                            {}
                             <div className="xl:col-span-3 relative mb-0">
                                 <span className="absolute left-5 top-1/2 -translate-y-1/2 text-2xl text-gray-400 pointer-events-none"><RiMenuSearchLine className='text-gray-500' /></span>
                                 <input
@@ -163,7 +165,7 @@ export default function EventRequestsAdmin() {
                                 )}
                             </div>
 
-                            {/* Grouped Requests Table */}
+                            {}
                             <div className="xl:col-span-3 bg-white border-4 border-black rounded-[2.5rem] shadow-[12px_12px_0px_#000] overflow-hidden">
                                 <div className="bg-black p-6 text-neon-yellow flex items-center gap-3">
                                     <IoTrendingUp className="text-2xl" />
@@ -240,12 +242,19 @@ export default function EventRequestsAdmin() {
                                                             <button
                                                                 onClick={() => handleEnableEvent(group)}
                                                                 disabled={enablingId === `${group.eventId}-${group.place}`}
-                                                                className={`w-full py-2 px-4 font-black uppercase text-xs rounded-lg border-2 border-black transition-all ${group.count >= 100
+                                                                className={`w-full py-2 px-4 font-black uppercase text-xs rounded-lg border-2 border-black transition-all flex items-center justify-center gap-2 ${group.count >= 100
                                                                     ? 'bg-black text-white hover:bg-white hover:text-black shadow-[4px_4px_0px_#DFFF00]'
                                                                     : 'bg-white text-gray-400 border-gray-200 cursor-not-allowed opacity-50'
                                                                     }`}
                                                             >
-                                                                {enablingId === `${group.eventId}-${group.place}` ? 'Processing...' : 'Initialize Event'}
+                                                                {enablingId === `${group.eventId}-${group.place}` ? (
+                                                                    <>
+                                                                        <AiOutlineLoading3Quarters className="animate-spin text-sm" />
+                                                                        Processing...
+                                                                    </>
+                                                                ) : (
+                                                                    'Initialize Event'
+                                                                )}
                                                             </button>
                                                         </td>
                                                     </tr>

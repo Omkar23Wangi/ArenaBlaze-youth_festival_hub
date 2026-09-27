@@ -1,7 +1,7 @@
-import connectDB from '@/lib/mongodb';
-import Event from '@/models/Event';
-import EventSettings from '@/models/EventSettings';
+import { db } from '@/configs/db';
+import { events, eventSettings } from '@/configs/schema';
 import jwt from 'jsonwebtoken';
+import { eq } from 'drizzle-orm';
 
 export default async function handler(req, res) {
     if (req.method !== 'DELETE') {
@@ -19,21 +19,15 @@ export default async function handler(req, res) {
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'arenablaze-secret-key-2025');
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key-change-in-production');
         if (!decoded.isAdmin) {
             return res.status(403).json({ message: 'Admin access required' });
         }
 
-        await connectDB();
-
-        // Delete Event
-        const deletedEvent = await Event.findOneAndDelete({ id });
-
-        // Delete Settings
-        await EventSettings.findOneAndDelete({ eventId: id });
+        const [deletedEvent] = await db.delete(events).where(eq(events.id, id)).returning();
+        await db.delete(eventSettings).where(eq(eventSettings.eventId, id));
 
         if (!deletedEvent) {
-            // It might be a static event (not in DB)
             return res.status(404).json({ message: 'Event not found in database or is a protected static event' });
         }
 

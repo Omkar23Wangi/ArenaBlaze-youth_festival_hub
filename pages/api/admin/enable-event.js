@@ -1,5 +1,6 @@
-import connectDB from '@/lib/mongodb.jsx';
-import EventSettings from '@/models/EventSettings';
+import { db } from '@/configs/db';
+import { eventSettings } from '@/configs/schema';
+import { eq } from 'drizzle-orm';
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
@@ -7,32 +8,34 @@ export default async function handler(req, res) {
     }
 
     try {
-        await connectDB();
         const { eventId, eventDate, place } = req.body;
 
         if (!eventId || !eventDate || !place) {
             return res.status(400).json({ success: false, message: 'Missing required fields' });
-        }
-        let setting = await EventSettings.findOne({ eventId });
+        }
+        const [setting] = await db.select().from(eventSettings).where(eq(eventSettings.eventId, eventId)).limit(1);
 
-        if (setting) {
-            setting.isActive = true;
-            setting.eventDate = new Date(eventDate);
-            setting.place = place;
-            await setting.save();
-        } else {
-            setting = new EventSettings({
-                eventId,
+        let finalSetting;
+        if (setting) {
+            const [updated] = await db.update(eventSettings).set({
                 isActive: true,
                 eventDate: new Date(eventDate),
                 place
-            });
-            await setting.save();
+            }).where(eq(eventSettings.eventId, eventId)).returning();
+            finalSetting = updated;
+        } else {
+            const [created] = await db.insert(eventSettings).values({
+                eventId,
+                isActive: true,
+                eventDate: new Date(eventDate),
+                place,
+                winningPrizes: []
+            }).returning();
+            finalSetting = created;
         }
 
-        res.status(200).json({ success: true, message: `Event enabled for ${place}`, setting });
+        res.status(200).json({ success: true, message: `Event enabled for ${place}`, setting: finalSetting });
     } catch (error) {
-
         res.status(500).json({ success: false, message: 'Internal server error', error: error.message });
     }
 }

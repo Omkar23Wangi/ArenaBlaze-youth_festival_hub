@@ -1,18 +1,21 @@
-import connectDB from '@/lib/mongodb';
+import { db } from '@/configs/db';
+import { eventSettings } from '@/configs/schema';
 import Razorpay from 'razorpay';
-import EventSettings from '@/models/EventSettings';
+import { eq } from 'drizzle-orm';
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).json({ message: 'Method not allowed' });
 
     try {
-        await connectDB();
         const { eventId, participationType } = req.body;
 
-        const settings = await EventSettings.findOne({ eventId });
+        const [settings] = await db.select().from(eventSettings).where(eq(eventSettings.eventId, eventId)).limit(1);
         let fee = 0;
 
         if (settings) {
+            if (settings.availableSeats !== null && settings.availableSeats !== undefined && Number(settings.availableSeats) <= 0) {
+                return res.status(400).json({ success: false, message: 'Registration closed. No available seats left for this event.' });
+            }
             if (participationType === 'Solo' && settings.soloFee) {
                 fee = parseInt(settings.soloFee.replace(/\D/g, ''));
             } else if (participationType === 'Group' && settings.groupFee) {
@@ -32,7 +35,7 @@ export default async function handler(req, res) {
         });
 
         const options = {
-            amount: fee * 100, // amount in smallest currency unit
+            amount: fee * 100, 
             currency: "INR",
             receipt: `rcpt_${Date.now()}`
         };
@@ -40,7 +43,7 @@ export default async function handler(req, res) {
         const order = await razorpay.orders.create(options);
         return res.status(200).json({ success: true, order, fee });
     } catch (error) {
-
+        console.error('Error creating order:', error);
         return res.status(500).json({ message: 'Error creating payment order' });
     }
 }

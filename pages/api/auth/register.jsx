@@ -1,9 +1,9 @@
-
-import connectDB from '@/lib/mongodb';
-import User from '@/models/User';
+import { db } from '@/configs/db';
+import { users } from '@/configs/schema';
 import bcrypt from 'bcryptjs';
 import nodemailer from 'nodemailer';
 import { getOTPTemplate } from '@/utils/emailTemplates';
+import { eq } from 'drizzle-orm';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -11,8 +11,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    await connectDB();
-
     const {
       name,
       email,
@@ -79,14 +77,14 @@ export default async function handler(req, res) {
         return res.status(400).json({ message: 'Please fill all required fields' });
       }
 
-      const existingUser = await User.findOne({ email });
+      const [existingUser] = await db.select().from(users).where(eq(users.email, email)).limit(1);
       if (existingUser) {
         return res.status(400).json({ message: 'User already registered with this email' });
       }
 
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      const user = await User.create({
+      const [user] = await db.insert(users).values({
         name,
         email,
         phoneNumber,
@@ -94,21 +92,21 @@ export default async function handler(req, res) {
         city,
         state,
         pincode,
-        dob,
+        dob: new Date(dob),
         gender,
         profileImage,
         password: hashedPassword
-      });
+      }).returning();
 
       res.status(201).json({
         success: true,
         message: 'User registered successfully',
-        userId: user._id
+        userId: user.id
       });
     }
   } catch (error) {
     console.error('Registration error detailed:', error);
-    if (error.code === 11000) {
+    if (error.code === '23505') {
       return res.status(400).json({ success: false, message: 'Email already registered' });
     }
     res.status(500).json({

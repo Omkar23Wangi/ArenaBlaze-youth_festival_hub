@@ -4,6 +4,7 @@ import AdminHeader from '@/components/AdminHeader';
 import Footer from '@/components/Footer';
 import AdminSidebar from '@/components/AdminSidebar';
 import { useToast } from '@/context/ToastContext';
+import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import Head from 'next/head';
 
 export default function RegisteredUsers() {
@@ -11,10 +12,11 @@ export default function RegisteredUsers() {
     const { showToast } = useToast();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
+
     const [showBlockModal, setShowBlockModal] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
-    const [blockDuration, setBlockDuration] = useState('1'); // Default 1 day
+    const [blockDuration, setBlockDuration] = useState('1');
     const [processing, setProcessing] = useState(false);
 
     useEffect(() => {
@@ -63,7 +65,7 @@ export default function RegisteredUsers() {
             if (response.ok) {
                 showToast(data.message, 'success');
                 setShowBlockModal(false);
-                fetchUsers(); // Refresh list
+                fetchUsers();
             } else {
                 showToast(data.message || 'Action failed', 'error');
             }
@@ -86,14 +88,14 @@ export default function RegisteredUsers() {
     );
 
     return (
-        <div className="flex flex-col min-h-screen bg-[#0a0a0a] font-sans text-white relative">
+        <div className="flex flex-col min-h-screen bg-dark font-sans text-white relative">
             <Head>
                 <title>Registered Users - Admin</title>
             </Head>
             <AdminHeader />
             <div className="flex flex-1 relative z-10 w-full overflow-y-auto">
                 <AdminSidebar className="hidden lg:block" />
-                <main className="flex-1 p-6 md:p-10 relative overflow-hidden bg-[#0a0a0a]">
+                <main className="flex-1 p-6 md:p-10 relative overflow-hidden bg-dark">
                     <div className="mb-10">
                         <h1 className="text-5xl font-black uppercase tracking-tighter">Registered <span className="text-neon-yellow">Users</span></h1>
                         <p className="font-bold text-gray-500 uppercase">Access Management Center</p>
@@ -106,13 +108,13 @@ export default function RegisteredUsers() {
                             placeholder="Search users by name or email..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full px-6 py-5 bg-black border-4 border-white rounded-[2rem] font-black uppercase outline-none focus:bg-neon-yellow focus:text-black transition-all shadow-[8px_8px_0px_#fff]"
+                            className="w-full px-6 py-5 bg-black border-4 border-white rounded-4xl font-black uppercase outline-none focus:bg-neon-yellow focus:text-black transition-all shadow-[8px_8px_0px_#fff]"
                         />
                     </div>
 
                     <div className="grid grid-cols-1 gap-6">
                         {filteredUsers.map((user) => (
-                            <div key={user._id} className={`bg-black border-4 ${user.isBlocked ? 'border-red-600 shadow-[8px_8px_0px_#dc2626]' : 'border-white shadow-[8px_8px_0px_#fff]'} rounded-[2rem] p-8 hover:shadow-[12px_12px_0px_#DFFF00] transition-all group relative overflow-hidden`}>
+                            <div key={user.id} className={`bg-black border-4 ${user.isBlocked ? 'border-red-600 shadow-[8px_8px_0px_#dc2626]' : 'border-white shadow-[8px_8px_0px_#fff]'} rounded-4xl p-8 hover:shadow-[12px_12px_0px_#DFFF00] transition-all group relative overflow-hidden`}>
                                 {user.isBlocked && (
                                     <div className="absolute top-0 right-0 bg-red-600 text-white font-black uppercase px-6 py-2 rounded-bl-3xl border-b-4 border-l-4 border-black text-xs animate-bounce">
                                         Blocked Account
@@ -147,9 +149,9 @@ export default function RegisteredUsers() {
                                     <div className="flex gap-4 w-full lg:w-auto">
                                         {user.isBlocked ? (
                                             <button
-                                                onClick={() => handleBlockAction(user._id, 'unblock')}
+                                                onClick={() => handleBlockAction(user.id, 'unblock')}
                                                 disabled={processing}
-                                                className="flex-1 lg:flex-none px-8 py-4 bg-green-600 text-black font-black uppercase rounded-2xl border-4 border-black shadow-[4px_4px_0px_#000] hover:bg-green-400 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all disabled:opacity-50"
+                                                className="flex-1 lg:flex-none px-8 py-4 bg-green-600 text-black font-black uppercase rounded-2xl border-4 border-black shadow-[4px_4px_0px_#000] hover:bg-green-400 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all disabled:opacity-50"
                                             >
                                                 Unblock Account
                                             </button>
@@ -159,7 +161,7 @@ export default function RegisteredUsers() {
                                                     setSelectedUser(user);
                                                     setShowBlockModal(true);
                                                 }}
-                                                className="flex-1 lg:flex-none px-8 py-4 bg-red-600 text-white font-black uppercase rounded-2xl border-4 border-black shadow-[4px_4px_0px_#000] hover:bg-red-500 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+                                                className="flex-1 lg:flex-none px-8 py-4 bg-red-600 text-white font-black uppercase rounded-2xl border-4 border-black shadow-[4px_4px_0px_#000] hover:bg-red-500 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
                                             >
                                                 Block Account
                                             </button>
@@ -178,9 +180,9 @@ export default function RegisteredUsers() {
                 </main>
             </div>
 
-            {/* Block Modal */}
+            { }
             {showBlockModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl">
+                <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl">
                     <div className="bg-white text-black border-4 border-black rounded-[3rem] p-8 max-w-md w-full shadow-[20px_20px_0px_#DFFF00]">
                         <h2 className="text-4xl font-black uppercase tracking-tighter mb-2">Restrict <span className="text-red-600">Access</span></h2>
                         <p className="font-bold text-gray-500 uppercase text-xs mb-8">Target: {selectedUser?.name}</p>
@@ -210,16 +212,24 @@ export default function RegisteredUsers() {
                             <div className="flex gap-4 pt-4">
                                 <button
                                     onClick={() => setShowBlockModal(false)}
-                                    className="flex-1 cursor-pointer py-4 font-black uppercase border-4 border-black rounded-2xl hover:bg-gray-100 transition-colors"
+                                    disabled={processing}
+                                    className="flex-1 cursor-pointer py-4 font-black uppercase border-4 border-black rounded-2xl hover:bg-gray-100 transition-colors disabled:opacity-50"
                                 >
                                     Cancel
                                 </button>
                                 <button
-                                    onClick={() => handleBlockAction(selectedUser._id, 'block', blockDuration)}
+                                    onClick={() => handleBlockAction(selectedUser.id, 'block', blockDuration)}
                                     disabled={processing}
-                                    className="flex-1 py-4 bg-red-600 text-white font-black cursor-pointer uppercase border-4 border-black rounded-2xl shadow-[4px_4px_0px_#000] hover:bg-black hover:text-red-600 transition-all disabled:opacity-50"
+                                    className="flex-1 py-4 bg-red-600 text-white font-black cursor-pointer uppercase border-4 border-black rounded-2xl shadow-[4px_4px_0px_#000] hover:bg-black hover:text-red-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    {processing ? 'Processing...' : 'Confirm Block'}
+                                    {processing ? (
+                                        <>
+                                            <AiOutlineLoading3Quarters className="animate-spin text-lg" />
+                                            Processing...
+                                        </>
+                                    ) : (
+                                        'Confirm Block'
+                                    )}
                                 </button>
                             </div>
                         </div>

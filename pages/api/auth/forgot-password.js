@@ -1,10 +1,10 @@
-
-import connectDB from '@/lib/mongodb';
-import User from '@/models/User';
+import { db } from '@/configs/db';
+import { users } from '@/configs/schema';
 import bcrypt from 'bcryptjs';
 import nodemailer from 'nodemailer';
 import { getPasswordResetTemplate } from '@/utils/emailTemplates';
 import { validatePassword } from '@/utils/validation';
+import { eq, and, gt } from 'drizzle-orm';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -12,11 +12,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    await connectDB();
-
     let { email, action, otp, newPassword } = req.body;
     
-    // Sanitize inputs
     email = email?.trim().toLowerCase();
     otp = otp?.trim();
 
@@ -25,18 +22,18 @@ export default async function handler(req, res) {
     }
 
     if (action === 'sendOtp') {
-      const user = await User.findOne({ email });
+      const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
       if (!user) {
         return res.status(404).json({ message: 'this email address is not valid' });
       }
 
-      // Generate 6-digit OTP
       const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
-      const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+      const otpExpires = new Date(Date.now() + 10 * 60 * 1000); 
 
-      user.resetPasswordOtp = generatedOtp;
-      user.resetPasswordOtpExpires = otpExpires;
-      await user.save();
+      await db.update(users).set({
+        resetPasswordOtp: generatedOtp,
+        resetPasswordOtpExpires: otpExpires
+      }).where(eq(users.id, user.id));
 
       try {
         if (!process.env.NEXT_PUBLIC_NODEMAILER_EMAIL || !process.env.NEXT_PUBLIC_NODEMAILER_PASS) {
@@ -76,26 +73,15 @@ export default async function handler(req, res) {
         return res.status(400).json({ message: 'OTP is required' });
       }
 
-      console.log(`Verifying OTP for ${email}: ${otp}`);
-      const userCount = await User.countDocuments({ email });
-      console.log(`Found ${userCount} users with email ${email}`);
-
-      const user = await User.findOne({
-        email,
-        resetPasswordOtp: otp,
-        resetPasswordOtpExpires: { $gt: new Date() }
-      });
+      const [user] = await db.select().from(users).where(
+        and(
+          eq(users.email, email),
+          eq(users.resetPasswordOtp, otp),
+          gt(users.resetPasswordOtpExpires, new Date())
+        )
+      ).limit(1);
 
       if (!user) {
-        // Find user to see why it failed
-        const existingUser = await User.findOne({ email });
-        if (existingUser) {
-          console.log(`User found. DB OTP: ${existingUser.resetPasswordOtp}, Expires: ${existingUser.resetPasswordOtpExpires}, Current Time: ${new Date()}`);
-          console.log(`OTP Match: ${existingUser.resetPasswordOtp === otp}`);
-          console.log(`Expired: ${existingUser.resetPasswordOtpExpires < new Date()}`);
-        } else {
-          console.log('No user found with this email');
-        }
         return res.status(400).json({ message: 'Invalid or expired OTP' });
       }
 
@@ -110,11 +96,13 @@ export default async function handler(req, res) {
         return res.status(400).json({ message: 'OTP and new password are required' });
       }
 
-      const user = await User.findOne({
-        email,
-        resetPasswordOtp: otp,
-        resetPasswordOtpExpires: { $gt: Date.now() }
-      });
+      const [user] = await db.select().from(users).where(
+        and(
+          eq(users.email, email),
+          eq(users.resetPasswordOtp, otp),
+          gt(users.resetPasswordOtpExpires, new Date())
+        )
+      ).limit(1);
 
       if (!user) {
         return res.status(400).json({ message: 'Invalid or expired OTP' });
@@ -126,10 +114,11 @@ export default async function handler(req, res) {
       }
 
       const hashedPassword = await bcrypt.hash(newPassword, 10);
-      user.password = hashedPassword;
-      user.resetPasswordOtp = null;
-      user.resetPasswordOtpExpires = null;
-      await user.save();
+      await db.update(users).set({
+        password: hashedPassword,
+        resetPasswordOtp: null,
+        resetPasswordOtpExpires: null
+      }).where(eq(users.id, user.id));
 
       return res.status(200).json({
         success: true,

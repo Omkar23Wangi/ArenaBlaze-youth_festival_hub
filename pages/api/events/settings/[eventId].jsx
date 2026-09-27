@@ -1,5 +1,6 @@
-import connectDB from '@/lib/mongodb';
-import EventSettings from '@/models/EventSettings';
+import { db } from '@/configs/db';
+import { eventSettings } from '@/configs/schema';
+import { eq } from 'drizzle-orm';
 
 export default async function handler(req, res) {
     const { eventId } = req.query;
@@ -9,16 +10,14 @@ export default async function handler(req, res) {
     }
 
     try {
-        await connectDB();
+        const [settings] = await db.select().from(eventSettings).where(eq(eventSettings.eventId, eventId)).limit(1);
 
-        const settings = await EventSettings.findOne({ eventId });
-
-        if (!settings) {
+        if (!settings) {
             return res.status(200).json({
                 success: true,
                 settings: {
                     eventId,
-                    isActive: false, // Default is false since admin needs to explicitly approve and set date
+                    isActive: false,
                     eventDate: null,
                     lastDateForRegistration: null,
                     place: '',
@@ -30,7 +29,6 @@ export default async function handler(req, res) {
 
         res.status(200).json({ success: true, settings });
     } catch (error) {
-
         res.status(500).json({ message: 'Server error' });
     }
 }

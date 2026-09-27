@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Sidebar from '@/components/Sidebar';
-import { formatDate } from '@/utils/dateFormatter';
+import { formatDate, formatTime } from '@/utils/dateFormatter';
 import Head from 'next/head';
 import { BiSolidBellRing } from "react-icons/bi";
 import { FaBook, FaCalendarAlt, FaFileAlt } from "react-icons/fa";
@@ -36,9 +36,18 @@ export default function UpcomingEvents() {
       if (response.ok) {
         const data = await response.json();
 
-        const scheduled = data.registrations.filter(
-          reg => reg.status === 'Scheduled' && reg.scheduledDate
-        );
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+
+        const scheduled = (data.registrations || []).filter(reg => {
+          if (['Cancelled', 'Deleted'].includes(reg.status)) return false;
+          if (!reg.scheduledDate) return false;
+
+          const evtDate = new Date(reg.scheduledDate);
+          evtDate.setHours(23, 59, 59, 999);
+
+          return evtDate >= now || ['Scheduled', 'Reported', 'Approved'].includes(reg.status);
+        });
         setEvents(scheduled);
       }
     } catch (err) {
@@ -78,7 +87,7 @@ export default function UpcomingEvents() {
           </div>
 
           {events.length === 0 ? (
-            <div className="bg-white border-4 border-black rounded-[2rem] shadow-[8px_8px_0px_#000] p-12 text-center max-w-2xl mx-auto mt-10">
+            <div className="bg-white border-4 border-black rounded-4xl shadow-[8px_8px_0px_#000] p-12 text-center max-w-2xl mx-auto mt-10">
               <div className="w-24 h-24 bg-neon-yellow text-black border-4 border-black rounded-full flex items-center justify-center text-5xl font-black shadow-[4px_4px_0px_#000] mx-auto mb-6 transform rotate-12 "><FaHourglassHalf /></div>
               <h3 className="text-3xl font-black uppercase mb-4">No Timeline Entries</h3>
               <p className="font-bold text-gray-500 uppercase mb-8 leading-relaxed">
@@ -96,8 +105,8 @@ export default function UpcomingEvents() {
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
               {events.map((event) => (
                 <div
-                  key={event._id}
-                  className="bg-white rounded-[2rem] border-4 border-black shadow-[8px_8px_0px_#000] overflow-hidden group hover:shadow-[12px_12px_0px_#000] transition-all flex flex-col md:flex-row"
+                  key={event.id}
+                  className="bg-white rounded-4xl border-4 border-black shadow-[8px_8px_0px_#000] overflow-hidden group hover:shadow-[12px_12px_0px_#000] transition-all flex flex-col md:flex-row"
                 >
                   <div className="bg-black text-neon-yellow p-8 md:w-1/3 flex flex-col justify-center items-center text-center border-b-4 md:border-b-0 md:border-r-4 border-black relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl pointer-events-none"></div>
@@ -118,10 +127,17 @@ export default function UpcomingEvents() {
                         </span>
                       </div>
 
+                      {event.reportingTime && (
+                        <div className="border-b-4 border-black pb-4">
+                          <span className="text-gray-500 block mb-1">Reporting Time</span>
+                          <span className="text-base font-black">{formatTime(event.reportingTime)}</span>
+                        </div>
+                      )}
+
                       {event.scheduledTime && (
                         <div className="border-b-4 border-black pb-4">
-                          <span className="text-gray-500 block mb-1">Time Log</span>
-                          <span className="text-base font-black">{event.scheduledTime}</span>
+                          <span className="text-gray-500 block mb-1">Performance Time</span>
+                          <span className="text-base font-black">{formatTime(event.scheduledTime)}</span>
                         </div>
                       )}
 
@@ -162,7 +178,7 @@ export default function UpcomingEvents() {
             </div>
           )}
 
-          <div className="mt-12 bg-white rounded-[2rem] border-4 border-black shadow-[8px_8px_0px_#000] p-8 md:p-12">
+          <div className="mt-12 bg-white rounded-4xl border-4 border-black shadow-[8px_8px_0px_#000] p-8 md:p-12">
             <h3 className="text-2xl font-black uppercase mb-6 flex items-center gap-4">
               <span className="text-3xl bg-black text-neon-yellow border-2 border-black rounded-lg p-2 shadow-[2px_2px_0px_#000]"><BiSolidBellRing /></span>
               Deployment Briefing

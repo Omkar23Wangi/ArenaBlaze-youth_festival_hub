@@ -63,7 +63,7 @@ export default function Contact() {
         <main className="flex-1 p-6 lg:p-16 relative">
           <div className="max-w-6xl mx-auto">
 
-            {/* Header Section */}
+            {}
             <div className="mb-16">
               <h1 className="text-5xl md:text-7xl font-black uppercase tracking-tighter leading-none mb-4">
                 Get <span className="text-neon-yellow">Connected</span>
@@ -75,7 +75,7 @@ export default function Contact() {
 
             <div className="grid lg:grid-cols-12 gap-12 items-start mb-20">
 
-              {/* Contact Sidebar Information */}
+              {}
               <div className="lg:col-span-5 space-y-8">
                 <div className="bg-white/5 border-2 border-white/10 backdrop-blur-xl rounded-[2.5rem] p-10">
                   <h2 className="text-3xl font-black uppercase mb-10 tracking-tight flex items-center gap-3">
@@ -131,7 +131,7 @@ export default function Contact() {
                 </div>
               </div>
 
-              {/* Enhanced Form Section */}
+              {}
               <div className="lg:col-span-7">
                 <div className="bg-black border-4 border-neon-yellow rounded-[2.5rem] p-10 shadow-[15px_15px_0px_#DFFF0020]">
                   <h2 className="text-3xl font-black uppercase mb-10 tracking-tight">Drop a Message</h2>
@@ -197,7 +197,7 @@ export default function Contact() {
 
             </div>
 
-            {/* Quick FAQ / Support Blocks */}
+            {}
             <div className="grid sm:grid-cols-3 gap-6">
               <div className="p-8 border-2 border-white/10 rounded-[2rem] hover:border-white/30 transition-all">
                 <h3 className="text-xl font-black uppercase mb-3">Support Hours</h3>

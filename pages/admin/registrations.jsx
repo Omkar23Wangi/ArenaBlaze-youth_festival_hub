@@ -5,20 +5,27 @@ import { useToast } from '@/context/ToastContext';
 import AdminHeader from '@/components/AdminHeader';
 import Footer from '@/components/Footer';
 import AdminSidebar from '@/components/AdminSidebar';
-import { eventsList } from '@/data/events';
-import { IoTimeSharp } from 'react-icons/io5';
+import { IoTimeSharp, IoQrCode } from 'react-icons/io5';
 import Head from 'next/head';
 import { RiMenuSearchLine } from 'react-icons/ri';
+import { AiOutlineLoading3Quarters } from 'react-icons/ai';
+import dynamic from 'next/dynamic';
+
+const QRScannerModal = dynamic(() => import('@/components/QRScannerModal'), { ssr: false });
 
 export default function AdminRegistrations() {
   const router = useRouter();
   const { showToast } = useToast();
   const [registrations, setRegistrations] = useState([]);
+  const [eventsListState, setEventsListState] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [scheduling, setScheduling] = useState(false);
+  const [updatingId, setUpdatingId] = useState(null);
   const [filter, setFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRegistration, setSelectedRegistration] = useState(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [showQRScanner, setShowQRScanner] = useState(false);
   const [allSettings, setAllSettings] = useState([]);
   const [scheduleData, setScheduleData] = useState({
     scheduledDate: '',
@@ -35,7 +42,18 @@ export default function AdminRegistrations() {
     }
     fetchRegistrations();
     fetchSettings(token);
+    fetchEvents();
   }, [router]);
+
+  const fetchEvents = async () => {
+    try {
+      const res = await fetch('/api/events/dynamic');
+      const data = await res.json();
+      if (data.success) {
+        setEventsListState(data.events);
+      }
+    } catch (e) {}
+  };
 
   const fetchSettings = async (token) => {
     try {
@@ -72,6 +90,7 @@ export default function AdminRegistrations() {
   };
 
   const handleUpdateStatus = async (id, status) => {
+    setUpdatingId(id);
     try {
       const token = localStorage.getItem('adminToken');
       const response = await fetch('/api/admin/registrations', {
@@ -89,6 +108,8 @@ export default function AdminRegistrations() {
       }
     } catch (err) {
       showToast('Failed to update status', 'error');
+    } finally {
+      setUpdatingId(null);
     }
   };
 
@@ -98,7 +119,7 @@ export default function AdminRegistrations() {
     let defaultDate = '';
     let defaultVenue = '';
 
-    const eventDef = eventsList.find(e => e.name === registration.eventName);
+    const eventDef = eventsListState.find(e => e.name === registration.eventName);
     if (eventDef) {
       const setting = allSettings.find(s => s.eventId === eventDef.id);
       if (setting) {
@@ -123,6 +144,7 @@ export default function AdminRegistrations() {
 
   const submitSchedule = async (e) => {
     e.preventDefault();
+    setScheduling(true);
     try {
       const token = localStorage.getItem('adminToken');
       const response = await fetch('/api/admin/registrations', {
@@ -132,7 +154,7 @@ export default function AdminRegistrations() {
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
-          id: selectedRegistration._id,
+          id: selectedRegistration.id,
           status: 'Scheduled',
           ...scheduleData
         })
@@ -146,6 +168,8 @@ export default function AdminRegistrations() {
       }
     } catch (err) {
       showToast('Failed to schedule event', 'error');
+    } finally {
+      setScheduling(false);
     }
   };
 
@@ -161,9 +185,13 @@ export default function AdminRegistrations() {
       'Pending': 'bg-white border-black text-black',
       'Approved': 'bg-neon-yellow border-black text-black',
       'Scheduled': 'bg-black border-neon-yellow text-neon-yellow',
+      'Reported': 'bg-green-500 border-green-700 text-white',
       'Cancelled': 'bg-red-500 border-black text-white',
       'Completed': 'bg-gray-300 border-black text-black',
       'Deleted': 'bg-red-600 border-black text-white',
+      '1st Winner': 'bg-yellow-400 border-yellow-600 text-black',
+      '2nd Winner': 'bg-gray-200 border-gray-400 text-black',
+      '3rd Winner': 'bg-orange-400 border-orange-600 text-white',
     };
     return colors[status] || 'bg-white border-black text-black';
   };
@@ -171,14 +199,14 @@ export default function AdminRegistrations() {
   if (loading) return null;
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#0a0a0a] font-sans text-white relative">
+    <div className="flex flex-col min-h-screen bg-dark font-sans text-white relative">
       <Head>
         <title>Registrations - Admin</title>
       </Head>
       <AdminHeader />
       <div className="flex flex-1 relative z-10 w-full overflow-y-auto">
         <AdminSidebar className="hidden lg:block" />
-        <main className="flex-1 p-6 md:p-10 relative overflow-hidden bg-[#0a0a0a]">
+        <main className="flex-1 p-6 md:p-10 relative overflow-hidden bg-dark">
           <div className="mb-10">
             <h1 className="text-5xl font-black uppercase tracking-tighter">Registrations</h1>
             <p className="font-bold text-gray-500 uppercase">Management of all event bookings</p>
@@ -189,6 +217,13 @@ export default function AdminRegistrations() {
               <button onClick={() => setFilter('all')} className={`px-5 py-3 rounded-xl border-4 border-black font-black uppercase shadow-[4px_4px_0px_#000] ${filter === 'all' ? 'bg-black text-neon-yellow' : 'bg-white text-black'}`}>All [{registrations.length}]</button>
               <button onClick={() => setFilter('pending')} className={`px-5 py-3 rounded-xl border-4 border-black font-black uppercase shadow-[4px_4px_0px_#000] ${filter === 'pending' ? 'bg-black text-neon-yellow' : 'bg-white text-black'}`}>Pending</button>
               <button onClick={() => setFilter('scheduled')} className={`px-5 py-3 rounded-xl border-4 border-black font-black uppercase shadow-[4px_4px_0px_#000] ${filter === 'scheduled' ? 'bg-black text-neon-yellow' : 'bg-white text-black'}`}>Scheduled</button>
+              <button
+                onClick={() => setShowQRScanner(true)}
+                className="px-5 py-3 rounded-xl border-4 border-neon-yellow bg-neon-yellow text-black font-black uppercase shadow-[4px_4px_0px_#dfff00] flex items-center gap-2 hover:scale-105 transition-transform"
+              >
+                <IoQrCode size={18} />
+                Scan QR Code
+              </button>
             </div>
 
             <div className="relative group max-w-md w-full">
@@ -208,10 +243,10 @@ export default function AdminRegistrations() {
               .filter(reg =>
                 reg.eventName.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 reg.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (reg.userId && reg.userId.toLowerCase().includes(searchQuery.toLowerCase()))
+                (reg.userId && String(reg.userId).includes(searchQuery))
               )
               .map((reg) => (
-                <div key={reg._id} className="bg-white text-black rounded-[2rem] border-4 border-black shadow-[8px_8px_0px_#000] p-8">
+                <div key={reg.id} className="bg-white text-black rounded-4xl border-4 border-black shadow-[8px_8px_0px_#000] p-8">
                   <div className="flex justify-between items-start mb-6 pb-6 border-b-4 border-black">
                     <div>
                       <h3 className="text-3xl font-black uppercase text-black">{reg.eventName}</h3>
@@ -237,7 +272,7 @@ export default function AdminRegistrations() {
                       </div>
                     </div>
 
-                    <div className="flex flex-col justify-between">
+                    <div className="flex flex-col justify-between gap-4">
                       <div className="flex flex-wrap gap-3">
                         {reg.status === 'Deleted' ? (
                           <p className="text-red-600 font-black uppercase text-xs">This registration was deleted by the user</p>
@@ -245,8 +280,8 @@ export default function AdminRegistrations() {
                           <>
                             {reg.status === 'Pending' && (
                               <>
-                                <button onClick={() => handleUpdateStatus(reg._id, 'Approved')} className="bg-black text-white font-black uppercase text-xs px-4 py-3 border-4 border-black rounded-xl shadow-[4px_4px_0px_#000] flex-1">Approve</button>
-                                <button onClick={() => handleUpdateStatus(reg._id, 'Cancelled')} className="bg-red-500 text-black font-black uppercase text-xs px-4 py-3 border-4 border-black rounded-xl shadow-[4px_4px_0px_#000] flex-1">Reject</button>
+                                <button onClick={() => handleUpdateStatus(reg.id, 'Approved')} className="bg-black text-white font-black uppercase text-xs px-4 py-3 border-4 border-black rounded-xl shadow-[4px_4px_0px_#000] flex-1">Approve</button>
+                                <button onClick={() => handleUpdateStatus(reg.id, 'Cancelled')} className="bg-red-500 text-black font-black uppercase text-xs px-4 py-3 border-4 border-black rounded-xl shadow-[4px_4px_0px_#000] flex-1">Reject</button>
                               </>
                             )}
                             {(reg.status === 'Approved' || reg.status === 'Scheduled') && (
@@ -255,6 +290,30 @@ export default function AdminRegistrations() {
                           </>
                         )}
                       </div>
+
+                      {/* Action Status Dropdown */}
+                      {reg.status !== 'Deleted' && (
+                        <div>
+                          <p className="font-black uppercase text-xs mb-1 text-gray-600">Action Status</p>
+                          <select
+                            value={reg.status}
+                            onChange={(e) => handleUpdateStatus(reg.id, e.target.value)}
+                            className="w-full p-3 border-4 border-black rounded-xl font-black uppercase text-sm bg-white text-black focus:outline-none focus:ring-2 focus:ring-neon-yellow cursor-pointer"
+                          >
+                            <option value="Pending">Pending</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Reported">Reported</option>
+                            <option value="1st Winner">1st Winner</option>
+                            <option value="2nd Winner">2nd Winner</option>
+                            <option value="3rd Winner">3rd Winner</option>
+                            <option value="Runner Up">Runner Up</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Deleted">Deleted</option>
+                          </select>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -263,9 +322,22 @@ export default function AdminRegistrations() {
         </main>
       </div>
 
+      {/* QR Scanner Modal */}
+      {showQRScanner && (
+        <QRScannerModal
+          onClose={() => setShowQRScanner(false)}
+          onReported={(regId) => {
+            showToast('Player marked as Reported! ✅', 'success');
+            setShowQRScanner(false);
+            fetchRegistrations();
+            router.push('/admin/registrations');
+          }}
+        />
+      )}
+
       {showScheduleModal && (
-        <div className="fixed text-black inset-0 bg-black/80 flex items-center justify-center z-[100] p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-[2rem] border-4 border-black p-8 max-w-md w-full relative">
+        <div className="fixed text-black inset-0 bg-black/80 flex items-center justify-center z-100 p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-4xl border-4 border-black p-8 max-w-md w-full relative">
             <button onClick={() => setShowScheduleModal(false)} className="absolute top-4 right-4 font-black text-xl hover:text-red-500 transition-colors">✕</button>
             <h3 className="text-2xl font-black uppercase mb-6">Schedule Event</h3>
 
@@ -323,12 +395,12 @@ export default function AdminRegistrations() {
                 </div>
               </div>
 
-              {/* Conflict Check */}
+              { }
               {(() => {
                 if (!scheduleData.scheduledTime || !scheduleData.scheduledDate || !scheduleData.venue) return null;
 
                 const conflictingReg = registrations.find(reg =>
-                  reg._id !== selectedRegistration?._id &&
+                  reg.id !== selectedRegistration?.id &&
                   reg.status === 'Scheduled' &&
                   reg.eventName === selectedRegistration?.eventName &&
                   reg.venue === scheduleData.venue &&
@@ -344,9 +416,10 @@ export default function AdminRegistrations() {
                       </p>
                     </div>
                   );
-                }
+                }
+
                 const bookedTimes = registrations.filter(reg =>
-                  reg._id !== selectedRegistration?._id &&
+                  reg.id !== selectedRegistration?.id &&
                   reg.status === 'Scheduled' &&
                   reg.eventName === selectedRegistration?.eventName &&
                   reg.venue === scheduleData.venue &&
@@ -370,10 +443,10 @@ export default function AdminRegistrations() {
 
               <button
                 type="submit"
-                disabled={(() => {
+                disabled={scheduling || (() => {
                   if (!scheduleData.scheduledTime || !scheduleData.scheduledDate || !scheduleData.venue) return false;
                   return registrations.some(reg =>
-                    reg._id !== selectedRegistration?._id &&
+                    reg.id !== selectedRegistration?.id &&
                     reg.status === 'Scheduled' &&
                     reg.eventName === selectedRegistration?.eventName &&
                     reg.venue === scheduleData.venue &&
@@ -381,9 +454,16 @@ export default function AdminRegistrations() {
                     reg.scheduledTime === scheduleData.scheduledTime
                   );
                 })()}
-                className="w-full bg-black text-white font-black uppercase py-4 mt-2 border-4 border-black rounded-xl shadow-[4px_4px_0px_#000] disabled:bg-gray-400 disabled:shadow-none disabled:cursor-not-allowed transition-all active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-50"
+                className="w-full bg-black text-white font-black uppercase py-4 mt-2 border-4 border-black rounded-xl shadow-[4px_4px_0px_#000] disabled:bg-gray-400 disabled:shadow-none disabled:cursor-not-allowed transition-all active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                Save Schedule
+                {scheduling ? (
+                  <>
+                    <AiOutlineLoading3Quarters className="animate-spin text-lg" />
+                    Saving Schedule...
+                  </>
+                ) : (
+                  'Save Schedule'
+                )}
               </button>
             </form>
           </div>

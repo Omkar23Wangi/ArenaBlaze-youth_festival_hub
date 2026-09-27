@@ -1,5 +1,6 @@
-import connectDB from '@/lib/mongodb';
-import Event from '@/models/Event';
+import { db } from '@/configs/db';
+import { events } from '@/configs/schema';
+import { eq } from 'drizzle-orm';
 
 export default async function handler(req, res) {
     if (req.method !== 'GET') {
@@ -13,8 +14,7 @@ export default async function handler(req, res) {
     }
 
     try {
-        await connectDB();
-        const event = await Event.findOne({ id });
+        const [event] = await db.select().from(events).where(eq(events.id, id)).limit(1);
 
         if (!event) {
             return res.status(404).json({ message: 'Event not found' });

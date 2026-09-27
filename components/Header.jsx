@@ -46,7 +46,7 @@ export default function Header() {
     <header className="bg-black text-white border-b-2 border-neon-yellow sticky top-0 z-50 bg-black/95 overflow-hidden">
       <div className="w-full px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2 min-w-0">
 
-        {/* Left: Sidebar Toggle + Logo */}
+        {}
         <div className="flex items-center gap-2 sm:gap-4 min-w-0 shrink-0">
           <button
             onClick={toggleSidebar}
@@ -68,7 +68,7 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Right: User Pill */}
+        {}
         <div className="flex items-center shrink-0">
           {isUser && userName && (
             <Link
@@ -83,7 +83,7 @@ export default function Header() {
                     className="w-full h-full object-cover"
                     onError={(e) => {
 
-                      setProfileImage(''); // Fallback to initials on error
+                      setProfileImage(''); 
                     }}
                   />
                 ) : (

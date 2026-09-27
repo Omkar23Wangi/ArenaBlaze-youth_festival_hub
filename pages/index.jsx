@@ -17,19 +17,18 @@ export default function Home() {
         <link rel="icon" href="/logo.png" />
       </Head>
 
-      <div className="min-h-screen bg-[#0a0a0a] text-white relative overflow-hidden font-sans selection:bg-neon-yellow selection:text-black">
+      <div className="min-h-screen bg-dark text-white relative overflow-hidden font-sans selection:bg-neon-yellow selection:text-black">
 
-        {/* Futuristic Background Shapes */}
-        {/* Futuristic Background Shapes - Scaled for mobile */}
-        <div className="absolute top-0 right-0 w-[100vw] md:w-[70vw] h-[100vh] md:h-[120vh] bg-neon-yellow rounded-l-[100rem] z-0 transform translate-x-1/2 -translate-y-1/4 shadow-[0_0_100px_rgba(223,255,0,0.5)] opacity-60 sm:opacity-100">
+       
+        <div className="absolute top-0 right-0 w-screen md:w-[70vw] h-screen md:h-[120vh] bg-neon-yellow rounded-l-[100rem] z-0 transform translate-x-1/2 -translate-y-1/4 shadow-[0_0_100px_rgba(223,255,0,0.5)] opacity-60 sm:opacity-100">
           <img src="/glitch.png" alt="Dance" className="w-[300px] sm:w-[500px] h-auto mt-20 sm:mt-40 ml-10 sm:ml-60" />
         </div>
-        <div className="hidden lg:block absolute bottom-0 right-0 w-[40rem] h-[40rem] bg-black rounded-tl-[100rem] z-[1]">
+        <div className="hidden lg:block absolute bottom-0 right-0 w-160 h-160 bg-black rounded-tl-[100rem] z-1">
           <img src="/bg.png" alt="Dance" className="w-[500px] h-[500px] mt-100 ml-40 animate-pulse " />
         </div>
         <div className="absolute top-1/4 -left-32 w-64 h-64 bg-black rounded-full z-0 opacity-5 blur-[100px]"></div>
 
-        {/* Navigation Bar */}
+        {}
         <nav className="relative z-20 w-full px-4 sm:px-6 pt-6 md:pt-8 md:px-16 flex justify-between items-center">
           <div className="flex items-start gap-5">
             <div className="w-32 sm:w-40 md:w-56">
@@ -47,10 +46,10 @@ export default function Home() {
           </div>
         </nav>
 
-        {/* Hero Section */}
+        {}
         <main className="relative z-10 w-full px-4 sm:px-6 md:px-16 pt-6 pb-20 sm:pb-32 md:pt-16 min-h-[85vh] flex flex-col justify-center gap-10 sm:gap-16 lg:flex-row lg:items-center lg:justify-between">
 
-          {/* Left Column (Typography) */}
+          {}
           <div className="flex-1 max-w-4xl flex flex-col items-start gap-4 sm:gap-8 z-20">
             <div className="inline-flex items-center gap-3 border-4 border-black rounded-full px-4 py-2 sm:px-6 sm:py-3 uppercase font-black text-[10px] sm:text-sm bg-white shadow-[4px_4px_0px_#000] -rotate-2 hover:rotate-0 transition-transform">
               <span className="w-2 h-2 sm:w-3 sm:h-3 bg-neon-yellow rounded-full animate-pulse border border-black"></span>
@@ -75,25 +74,25 @@ export default function Home() {
             </button>
           </div>
 
-          {/* Right Column (Cards/Grid) */}
+          {}
           <div className="flex-1 lg:pl-16 relative z-20 mt-10 sm:mt-16 lg:mt-0">
             <div className="relative w-full max-w-2xl aspect-square mx-auto lg:mx-0">
               <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-4 sm:gap-6 -rotate-2 p-2 sm:p-4">
-                <div className="bg-black text-white hover:bg-neon-yellow hover:text-black transition-colors rounded-[2rem] sm:rounded-[3rem] p-5 sm:p-8 flex flex-col justify-between border-4 border-black shadow-[6px_6px_0px_rgba(0,0,0,0.2)] sm:shadow-[8px_8px_0px_rgba(0,0,0,0.2)] group cursor-pointer h-full">
+                <div className="bg-black text-white hover:bg-neon-yellow hover:text-black transition-colors rounded-4xl sm:rounded-[3rem] p-5 sm:p-8 flex flex-col justify-between border-4 border-black shadow-[6px_6px_0px_rgba(0,0,0,0.2)] sm:shadow-[8px_8px_0px_rgba(0,0,0,0.2)] group cursor-pointer h-full">
                   <div className="text-5xl sm:text-7xl group-hover:scale-110 transition-transform origin-left"><GiDramaMasks /></div>
                   <div>
                     <h3 className="text-2xl sm:text-4xl font-black uppercase">Culture</h3>
                     <p className="font-bold text-[8px] sm:text-sm mt-1 sm:mt-3 opacity-90 tracking-wide uppercase">Dance, Drama, Mime</p>
                   </div>
                 </div>
-                <div className="bg-white text-black hover:bg-neon-yellow transition-colors rounded-[2rem] sm:rounded-[3rem] p-5 sm:p-8 flex flex-col justify-between border-4 border-black shadow-[6px_6px_0px_#000] sm:shadow-[8px_8px_0px_#000] group cursor-pointer mt-4 sm:mt-8 mb-[-1rem] sm:mb-[-2rem] h-full">
+                <div className="bg-white text-black hover:bg-neon-yellow transition-colors rounded-4xl sm:rounded-[3rem] p-5 sm:p-8 flex flex-col justify-between border-4 border-black shadow-[6px_6px_0px_#000] sm:shadow-[8px_8px_0px_#000] group cursor-pointer mt-4 sm:mt-8 -mb-4 sm:-mb-8 h-full">
                   <div className="text-5xl sm:text-7xl group-hover:scale-110 transition-transform origin-left"><GiTrophyCup /></div>
                   <div>
                     <h3 className="text-2xl sm:text-4xl font-black uppercase">Sports</h3>
                     <p className="font-bold text-[8px] sm:text-sm mt-1 sm:mt-3 tracking-wide uppercase">Kabaddi, Kho-Kho</p>
                   </div>
                 </div>
-                <div className="col-span-2 bg-neon-yellow text-black hover:bg-white transition-colors rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-12 flex flex-col justify-between border-4 border-black shadow-[8px_8px_0px_#000] group overflow-hidden relative cursor-pointer">
+                <div className="col-span-2 bg-neon-yellow text-black hover:bg-white transition-colors rounded-4xl sm:rounded-[3rem] p-6 sm:p-12 flex flex-col justify-between border-4 border-black shadow-[8px_8px_0px_#000] group overflow-hidden relative cursor-pointer">
                   <div className="absolute top-0 right-0 w-[50vw] sm:w-[30vw] h-[50vw] sm:h-[30vw] bg-white rounded-full opacity-50 blur-3xl mix-blend-overlay"></div>
                   <div className="relative z-10 w-full flex justify-between items-end">
                     <div className="max-w-[70%] sm:max-w-[60%]">

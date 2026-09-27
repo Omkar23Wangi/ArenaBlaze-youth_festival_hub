@@ -12,12 +12,13 @@ export default function AdminEnrollments() {
     const { showToast } = useToast();
     const [enrollments, setEnrollments] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [updatingId, setUpdatingId] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
 
     const fetchEnrollments = async () => {
         const token = localStorage.getItem('adminToken');
         if (!token) {
-            router.push('/auth/admin-login');
+            router.push('/auth/login');
             return;
         }
         try {
@@ -40,11 +41,12 @@ export default function AdminEnrollments() {
     }, [router]);
 
     const handleStatusChange = async (id, newStatus) => {
-        if (newStatus === 'Scheduled') {
+        if (newStatus === 'Scheduled' || newStatus === 'Reported') {
             router.push('/admin/registrations');
             return;
         }
 
+        setUpdatingId(id);
         try {
             const token = localStorage.getItem('adminToken');
             const res = await fetch('/api/admin/enrollments', {
@@ -65,6 +67,8 @@ export default function AdminEnrollments() {
         } catch (err) {
 
             showToast('Error updating status', 'error');
+        } finally {
+            setUpdatingId(null);
         }
     };
 
@@ -116,7 +120,7 @@ export default function AdminEnrollments() {
                                                 .filter(enrollment =>
                                                     enrollment.eventName.toLowerCase().includes(searchQuery.toLowerCase()) ||
                                                     enrollment.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                                                    enrollment.userId.toLowerCase().includes(searchQuery.toLowerCase())
+                                                    enrollment.userId.toString().includes(searchQuery)
                                                 )
                                                 .map((enrollment) => {
                                                     let displayStatus = enrollment.status;
@@ -129,7 +133,7 @@ export default function AdminEnrollments() {
                                                         }
                                                     }
                                                     return (
-                                                        <tr key={enrollment._id} className="text-black border-b-4 border-black hover:bg-gray-100 transition-colors">
+                                                        <tr key={enrollment.id} className="text-black border-b-4 border-black hover:bg-gray-100 transition-colors">
                                                             <td className="p-4 border-r-4 border-black font-mono text-[10px] text-center">{enrollment.userId}</td>
                                                             <td className="p-4 border-r-4 border-black">
                                                                 <div className="font-black text-xs">{enrollment.eventName}</div>
@@ -181,9 +185,9 @@ export default function AdminEnrollments() {
                                                             <td className="p-4">
                                                                 <select
                                                                     value={displayStatus}
-                                                                    onChange={(e) => handleStatusChange(enrollment._id, e.target.value)}
-                                                                    disabled={displayStatus === 'Deleted'}
-                                                                    className={`p-1 border-2 border-black rounded text-[10px] font-black w-full ${displayStatus === 'Deleted' ? 'opacity-50 cursor-not-allowed bg-gray-100' : ''}`}
+                                                                    onChange={(e) => handleStatusChange(enrollment.id, e.target.value)}
+                                                                    disabled={displayStatus === 'Deleted' || updatingId === enrollment.id}
+                                                                    className={`p-1 border-2 border-black rounded text-[10px] font-black w-full ${displayStatus === 'Deleted' || updatingId === enrollment.id ? 'opacity-50 cursor-not-allowed bg-gray-100' : ''}`}
                                                                 >
                                                                     <option value="Pending">Pending</option>
                                                                     <option value="Approved">Approved</option>
